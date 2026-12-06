@@ -1,12 +1,14 @@
 package pl.training.kafka;
 
-import lombok.extern.java.Log;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
+import java.util.logging.Logger;
+
 @Component
-@Log
 public class KafkaMessageListener {
+
+    private static final Logger log = Logger.getLogger(KafkaMessageListener.class.getName());
 
     @KafkaListener(topics = "messages"/*, containerFactory = "kafkaListenerContainerFactory"*/)
     public void onMessage(MessageDto message) {

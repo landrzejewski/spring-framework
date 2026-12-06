@@ -7,7 +7,7 @@ public class KafkaConfiguration {
 
 /*  @Bean
     public ProducerFactory<String, MessageDto> producerFactory() {
-        var serializer = new JsonSerializer<MessageDto>();
+        var serializer = new JacksonJsonSerializer<MessageDto>();
         serializer.setAddTypeInfo(true);
         var properties = new HashMap<String, Object>();
         properties.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
@@ -16,7 +16,7 @@ public class KafkaConfiguration {
 
     @Bean
     public ConsumerFactory<String, MessageDto> consumerFactory() {
-        var deserializer = new JsonDeserializer<MessageDto>();
+        var deserializer = new JacksonJsonDeserializer<MessageDto>();
         deserializer.addTrustedPackages("pl.training.shop.kafka");
         var properties = new HashMap<String, Object>();
         properties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");

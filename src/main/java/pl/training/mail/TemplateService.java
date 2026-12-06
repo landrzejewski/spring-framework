@@ -1,6 +1,5 @@
 package pl.training.mail;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
@@ -8,13 +7,16 @@ import org.thymeleaf.context.Context;
 import java.util.Map;
 
 @Service
-@RequiredArgsConstructor
 public class TemplateService {
 
     private static final String TEMPLATE_PREFIX = "mails/";
     private static final String LANGUAGE_SEPARATOR = "_";
 
     private final TemplateEngine templateEngine;
+
+    public TemplateService(TemplateEngine templateEngine) {
+        this.templateEngine = templateEngine;
+    }
 
     public String process(String templateBaseName, Map<String, Object> data, String language) {
         var templateName = getTemplateName(templateBaseName, language);

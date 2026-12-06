@@ -1,16 +1,20 @@
 package pl.training.async;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 
+import java.util.logging.Logger;
+
 //@Component
-@Log
-@RequiredArgsConstructor
 public class TaskRunner implements ApplicationRunner {
 
+    private static final Logger log = Logger.getLogger(TaskRunner.class.getName());
+
     private final AsyncLogStatusTask task;
+
+    public TaskRunner(AsyncLogStatusTask task) {
+        this.task = task;
+    }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {

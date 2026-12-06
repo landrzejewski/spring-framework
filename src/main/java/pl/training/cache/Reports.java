@@ -1,19 +1,24 @@
 package pl.training.cache;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Component;
 
+import java.util.logging.Logger;
+
 @Component
-@RequiredArgsConstructor
-@Log
 public class Reports implements ApplicationRunner {
+
+    private static final Logger log = Logger.getLogger(Reports.class.getName());
 
     private final ReportingService reportingService;
     private final CacheManager cacheManager;
+
+    public Reports(ReportingService reportingService, CacheManager cacheManager) {
+        this.reportingService = reportingService;
+        this.cacheManager = cacheManager;
+    }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {

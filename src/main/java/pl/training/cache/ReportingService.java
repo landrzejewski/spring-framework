@@ -1,16 +1,18 @@
 package pl.training.cache;
 
-import lombok.extern.java.Log;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.util.logging.Logger;
+
 @CacheConfig(cacheNames = "reports", keyGenerator = "simpleKeyGenerator")
 @Service
-@Log
 public class ReportingService {
+
+    private static final Logger log = Logger.getLogger(ReportingService.class.getName());
 
     @Cacheable
     public double generateMonthlySalesReport(int month, int year) {

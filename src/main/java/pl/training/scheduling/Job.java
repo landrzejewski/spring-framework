@@ -1,7 +1,5 @@
 package pl.training.scheduling;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.scheduling.TaskScheduler;
@@ -9,12 +7,18 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
+import java.util.logging.Logger;
+
 //@Component
-@Log
-@RequiredArgsConstructor
 public class Job implements ApplicationRunner {
 
+    private static final Logger log = Logger.getLogger(Job.class.getName());
+
     private final TaskScheduler taskScheduler;
+
+    public Job(TaskScheduler taskScheduler) {
+        this.taskScheduler = taskScheduler;
+    }
 
     // https://spring.io/blog/2020/11/10/new-in-spring-5-3-improved-cron-expressions
     // @Scheduled(cron = "@daily")
