@@ -1,6 +1,5 @@
 package pl.training.shop.payments.adapters.rest;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PostAuthorize;
@@ -17,11 +16,15 @@ import pl.training.shop.payments.domain.PaymentProcessor;
 
 @RequestMapping("api/payments")
 @RestController
-@RequiredArgsConstructor
 public class PaymentProcessorRestController {
 
     private final PaymentProcessor paymentProcessor;
     private final RestPaymentModelMapper mapper;
+
+    public PaymentProcessorRestController(PaymentProcessor paymentProcessor, RestPaymentModelMapper mapper) {
+        this.paymentProcessor = paymentProcessor;
+        this.mapper = mapper;
+    }
 
 
     // @Secured("ROLE_MANAGER")

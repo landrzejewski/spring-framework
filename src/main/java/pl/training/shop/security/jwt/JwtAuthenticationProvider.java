@@ -1,6 +1,5 @@
 package pl.training.shop.security.jwt;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
@@ -11,10 +10,13 @@ import org.springframework.stereotype.Component;
 import static org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated;
 
 // @Component
-@RequiredArgsConstructor
 public class JwtAuthenticationProvider implements AuthenticationProvider {
 
     private final JwtService jwtService;
+
+    public JwtAuthenticationProvider(JwtService jwtService) {
+        this.jwtService = jwtService;
+    }
 
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {

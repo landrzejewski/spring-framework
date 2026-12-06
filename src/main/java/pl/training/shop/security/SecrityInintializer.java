@@ -1,7 +1,5 @@
 package pl.training.shop.security;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -9,15 +7,22 @@ import org.springframework.stereotype.Component;
 import pl.training.shop.security.jwt.JwtService;
 
 import java.util.Set;
+import java.util.logging.Logger;
 
-@Log
 @Component
-@RequiredArgsConstructor
 public class SecrityInintializer implements ApplicationRunner {
+
+    private static final Logger log = Logger.getLogger(SecrityInintializer.class.getName());
 
     private final JpaUserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+
+    public SecrityInintializer(JpaUserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+    }
 
     @Override
     public void run(ApplicationArguments args) {

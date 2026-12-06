@@ -1,12 +1,14 @@
 package pl.training.shop;
 
-import lombok.extern.java.Log;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@Log
+import java.util.logging.Logger;
+
 @SpringBootApplication
 public class Application {
+
+    private static final Logger log = Logger.getLogger(Application.class.getName());
 
     static void main(String[] args) {
         SpringApplication.run(Application.class, args);

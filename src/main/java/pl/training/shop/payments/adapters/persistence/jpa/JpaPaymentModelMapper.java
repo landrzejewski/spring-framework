@@ -1,11 +1,11 @@
 package pl.training.shop.payments.adapters.persistence.jpa;
 
-import org.javamoney.moneta.Money;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import pl.training.shop.commons.data.PageDefinition;
 import pl.training.shop.commons.data.ResultPage;
+import pl.training.shop.payments.domain.Money;
 import pl.training.shop.payments.domain.Payment;
 import pl.training.shop.payments.domain.PaymentStatus;
 
@@ -15,8 +15,8 @@ public class JpaPaymentModelMapper {
     public PaymentEntity toEntity(Payment payment) {
         var paymentEntity = new PaymentEntity();
         paymentEntity.setId(payment.getId());
-        paymentEntity.setValue(payment.getValue().getNumber().doubleValue());
-        paymentEntity.setCurrencyCode(payment.getValue().getCurrency().getCurrencyCode());
+        paymentEntity.setValue(payment.getValue().amount().doubleValue());
+        paymentEntity.setCurrencyCode(payment.getValue().currency().getCurrencyCode());
         paymentEntity.setStatus(payment.getStatus().name());
         paymentEntity.setTimestamp(payment.getTimestamp());
         return paymentEntity;
@@ -25,7 +25,7 @@ public class JpaPaymentModelMapper {
     public Payment toDomain(PaymentEntity paymentEntity) {
         return Payment.builder()
                 .id(paymentEntity.getId())
-                .value(Money.of(paymentEntity.getValue(), paymentEntity.getCurrencyCode()))
+                .value(new Money(paymentEntity.getValue(), paymentEntity.getCurrencyCode()))
                 .status(PaymentStatus.valueOf(paymentEntity.getStatus()))
                 .timestamp(paymentEntity.getTimestamp())
                 .build();

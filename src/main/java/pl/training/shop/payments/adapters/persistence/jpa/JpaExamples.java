@@ -1,24 +1,27 @@
 package pl.training.shop.payments.adapters.persistence.jpa;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Set;
+import java.util.logging.Logger;
 
 import static pl.training.shop.payments.adapters.persistence.jpa.SearchCriteria.Matcher.EQUAL;
 import static pl.training.shop.payments.adapters.persistence.jpa.SearchCriteria.Matcher.START_WITH;
 
 @Transactional
 @Component
-@RequiredArgsConstructor
-@Log
 public class JpaExamples implements ApplicationRunner {
 
+    private static final Logger log = Logger.getLogger(JpaExamples.class.getName());
+
     private final JpaPaymentRepository repository;
+
+    public JpaExamples(JpaPaymentRepository repository) {
+        this.repository = repository;
+    }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
