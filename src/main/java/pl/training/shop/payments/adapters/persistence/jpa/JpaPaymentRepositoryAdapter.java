@@ -1,6 +1,5 @@
 package pl.training.shop.payments.adapters.persistence.jpa;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,11 +10,15 @@ import java.util.Optional;
 
 @Transactional(propagation = Propagation.MANDATORY)
 @Component
-@RequiredArgsConstructor
 public class JpaPaymentRepositoryAdapter implements PaymentRepository {
 
     private final JpaPaymentRepository repository;
     private final JpaPaymentModelMapper mapper;
+
+    public JpaPaymentRepositoryAdapter(JpaPaymentRepository repository, JpaPaymentModelMapper mapper) {
+        this.repository = repository;
+        this.mapper = mapper;
+    }
 
     @Override
     public Payment save(Payment payment) {

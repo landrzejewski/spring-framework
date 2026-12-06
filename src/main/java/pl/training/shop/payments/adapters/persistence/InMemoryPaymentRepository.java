@@ -1,6 +1,5 @@
 package pl.training.shop.payments.adapters.persistence;
 
-import lombok.Setter;
 import org.springframework.stereotype.Repository;
 import pl.training.shop.payments.domain.Payment;
 import pl.training.shop.payments.domain.PaymentRepository;
@@ -12,7 +11,6 @@ import java.util.Optional;
 @Repository
 public class InMemoryPaymentRepository implements PaymentRepository {
 
-    @Setter
     private Map<String, Payment> payments = new HashMap<>();
 
 
@@ -25,6 +23,10 @@ public class InMemoryPaymentRepository implements PaymentRepository {
     public Payment save(Payment payment) {
         payments.put(payment.getId(), payment);
         return payment;
+    }
+
+    public void setPayments(Map<String, Payment> payments) {
+        this.payments = payments;
     }
 
 }

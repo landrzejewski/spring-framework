@@ -4,15 +4,11 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
-import lombok.Getter;
-import lombok.Setter;
 import org.hibernate.Hibernate;
 
 import java.util.Objects;
 
 @Entity(name = "PaymentProperty")
-@Setter
-@Getter
 public class PaymentPropertyEntity {
 
     @GeneratedValue
@@ -36,6 +32,22 @@ public class PaymentPropertyEntity {
     @Override
     public int hashCode() {
         return getClass().hashCode();
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+    public void setValue(String value) {
+        this.value = value;
     }
 
 }

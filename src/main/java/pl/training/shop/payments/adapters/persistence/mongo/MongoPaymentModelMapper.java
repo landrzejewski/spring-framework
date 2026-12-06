@@ -1,7 +1,7 @@
 package pl.training.shop.payments.adapters.persistence.mongo;
 
-import org.javamoney.moneta.Money;
 import org.springframework.stereotype.Component;
+import pl.training.shop.payments.domain.Money;
 import pl.training.shop.payments.domain.Payment;
 import pl.training.shop.payments.domain.PaymentStatus;
 
@@ -11,8 +11,8 @@ public class MongoPaymentModelMapper {
     public PaymentDocument toDocument(Payment payment) {
         var paymentDocument = new PaymentDocument();
         paymentDocument.setId(payment.getId());
-        paymentDocument.setValue(payment.getValue().getNumber().doubleValue());
-        paymentDocument.setCurrencyCode(payment.getValue().getCurrency().getCurrencyCode());
+        paymentDocument.setValue(payment.getValue().amount().doubleValue());
+        paymentDocument.setCurrencyCode(payment.getValue().currency().getCurrencyCode());
         paymentDocument.setStatus(payment.getStatus().name());
         paymentDocument.setTimestamp(payment.getTimestamp());
         return paymentDocument;
@@ -21,7 +21,7 @@ public class MongoPaymentModelMapper {
     public Payment toDomain(PaymentDocument paymentDocument) {
         return Payment.builder()
                 .id(paymentDocument.getId())
-                .value(Money.of(paymentDocument.getValue(), paymentDocument.getCurrencyCode()))
+                .value(new Money(paymentDocument.getValue(), paymentDocument.getCurrencyCode()))
                 .status(PaymentStatus.valueOf(paymentDocument.getStatus()))
                 .timestamp(paymentDocument.getTimestamp())
                 .build();

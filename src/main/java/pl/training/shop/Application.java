@@ -1,17 +1,19 @@
 package pl.training.shop;
 
-import lombok.extern.java.Log;
-import org.javamoney.moneta.Money;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import pl.training.shop.payments.domain.Money;
 import pl.training.shop.payments.domain.PaymentRequest;
 import pl.training.shop.payments.domain.PaymentService;
 
-@Log
+import java.util.logging.Logger;
+
 @SpringBootApplication
 public class Application implements ApplicationRunner {
+
+    private static final Logger log = Logger.getLogger(Application.class.getName());
 
     private static final String DEFAULT_CURRENCY_CODE = "PLN";
 
@@ -27,7 +29,7 @@ public class Application implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        var paymentRequest = new PaymentRequest(1L, Money.of(1_000, DEFAULT_CURRENCY_CODE));
+        var paymentRequest = new PaymentRequest(1L, new Money(1_000, DEFAULT_CURRENCY_CODE));
         var payment = paymentService.process(paymentRequest);
         log.info(payment.toString());
     }
