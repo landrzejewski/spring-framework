@@ -1,17 +1,17 @@
 package pl.training.shop.payments;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.*;
 import org.springframework.core.annotation.Order;
 
+import java.util.logging.Logger;
+
 @Order(10_000)
 // Dzialnie aspektu wymaga stworzenia komponentu Spring i oznaczenia adnotacją @Aspect
 @Aspect
-@Log
-@RequiredArgsConstructor
 public class ConsolePaymentLoggerAspect {
+
+    private static final Logger log = Logger.getLogger(ConsolePaymentLoggerAspect.class.getName());
 
     @Pointcut("execution(* pl.training.shop.pay*.*Processor.proc*(..))")
     // @Pointcut("execution(pl.training.shop.payments.Payment pl.training.shop.payments.PaymentProcessor.process(pl.training.shop.payments.PaymentRequest))")

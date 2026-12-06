@@ -1,11 +1,13 @@
 package pl.training.shop.payments;
 
-import lombok.extern.java.Log;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 
-@Log
+import java.util.logging.Logger;
+
 public class PaymentCreatedEventListener {
+
+    private static final Logger log = Logger.getLogger(PaymentCreatedEventListener.class.getName());
 
     @Async
     @EventListener
