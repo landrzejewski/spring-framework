@@ -1,18 +1,24 @@
 package pl.training.shop.payments;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
-import org.javamoney.moneta.Money;
 import pl.training.shop.time.TimeProvider;
 
-@Log
-@RequiredArgsConstructor
+import java.util.logging.Logger;
+
 public class PaymentProcessor implements PaymentService {
+
+    private static final Logger log = Logger.getLogger(PaymentProcessor.class.getName());
 
     private final PaymentIdGenerator paymentIdGenerator;
     private final PaymentFeeCalculator paymentFeeCalculator;
     private final PaymentRepository paymentsRepository;
     private final TimeProvider timeProvider;
+
+    public PaymentProcessor(PaymentIdGenerator paymentIdGenerator, PaymentFeeCalculator paymentFeeCalculator, PaymentRepository paymentsRepository, TimeProvider timeProvider) {
+        this.paymentIdGenerator = paymentIdGenerator;
+        this.paymentFeeCalculator = paymentFeeCalculator;
+        this.paymentsRepository = paymentsRepository;
+        this.timeProvider = timeProvider;
+    }
 
     @Override
     public Payment process(PaymentRequest paymentRequest) {
