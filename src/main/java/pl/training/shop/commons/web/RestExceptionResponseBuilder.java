@@ -1,6 +1,5 @@
 package pl.training.shop.commons.web;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.context.NoSuchMessageException;
 import org.springframework.http.HttpStatus;
@@ -10,12 +9,15 @@ import org.springframework.stereotype.Component;
 import java.util.Locale;
 
 @Component
-@RequiredArgsConstructor
 public class RestExceptionResponseBuilder {
 
     private static final String EMPTY_DESCRIPTION = "";
 
     private final MessageSource messageSource;
+
+    public RestExceptionResponseBuilder(MessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
 
     public ResponseEntity<ExceptionDto> build(Exception exception, HttpStatus status, Locale locale) {
         var description = getLocalizedExceptionDescription(exception, locale);

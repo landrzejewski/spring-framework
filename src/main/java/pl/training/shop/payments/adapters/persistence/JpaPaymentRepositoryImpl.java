@@ -2,7 +2,6 @@ package pl.training.shop.payments.adapters.persistence;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import lombok.Setter;
 
 import java.util.List;
 
@@ -10,7 +9,6 @@ import static pl.training.shop.payments.adapters.persistence.PaymentEntity.FIND_
 
 public class JpaPaymentRepositoryImpl implements JpaPaymentRepositoryExtensions {
 
-    @Setter
     @PersistenceContext
     private EntityManager entityManager;
 
@@ -19,6 +17,10 @@ public class JpaPaymentRepositoryImpl implements JpaPaymentRepositoryExtensions 
         return entityManager.createNamedQuery(FIND_WITH_CURRENCY_CODE, PaymentEntity.class)
                 .setParameter("code", code)
                 .getResultList();
+    }
+
+    public void setEntityManager(EntityManager entityManager) {
+        this.entityManager = entityManager;
     }
 
 }

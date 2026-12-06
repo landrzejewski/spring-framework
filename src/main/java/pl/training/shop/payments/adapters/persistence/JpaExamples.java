@@ -1,7 +1,5 @@
 package pl.training.shop.payments.adapters.persistence;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.stereotype.Component;
@@ -9,17 +7,22 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
+import java.util.logging.Logger;
 
 import static pl.training.shop.payments.adapters.persistence.SearchCriteria.Matcher.EQUAL;
 import static pl.training.shop.payments.adapters.persistence.SearchCriteria.Matcher.START_WITH;
 
 @Transactional
 @Component
-@RequiredArgsConstructor
-@Log
 public class JpaExamples {
 
+    private static final Logger log = Logger.getLogger(JpaExamples.class.getName());
+
     private final JpaPaymentRepository repository;
+
+    public JpaExamples(JpaPaymentRepository repository) {
+        this.repository = repository;
+    }
 
     public void start() throws ExecutionException, InterruptedException {
         // log.info(repository.findByCurrencyCode(DEFAULT_CURRENCY_CODE).toString());

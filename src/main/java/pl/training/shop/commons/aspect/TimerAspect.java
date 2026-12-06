@@ -1,6 +1,5 @@
 package pl.training.shop.commons.aspect;
 
-import lombok.extern.java.Log;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -8,13 +7,16 @@ import org.springframework.core.Ordered;
 import org.springframework.stereotype.Component;
 import pl.training.shop.commons.aspect.Timer.TimeUnit;
 
+import java.util.logging.Logger;
+
 import static pl.training.shop.commons.aspect.Timer.TimeUnit.NS;
 
 // @Order(100)
 @Aspect
 @Component
-@Log
 public class TimerAspect implements Ordered {
+
+    private static final Logger log = Logger.getLogger(TimerAspect.class.getName());
 
     @Around("@annotation(timer)")
     public Object log(ProceedingJoinPoint joinPoint, Timer timer) throws Throwable {

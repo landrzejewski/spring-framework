@@ -1,8 +1,5 @@
 package pl.training.shop.payments.domain;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
-import org.javamoney.moneta.Money;
 import pl.training.shop.commons.aspect.Atomic;
 import pl.training.shop.commons.aspect.Loggable;
 import pl.training.shop.commons.aspect.MinLength;
@@ -12,15 +9,24 @@ import pl.training.shop.payments.ports.PaymentRepository;
 import pl.training.shop.payments.ports.PaymentService;
 import pl.training.shop.payments.ports.TimeProvider;
 
+import java.util.logging.Logger;
+
 @Atomic
-@Log
-@RequiredArgsConstructor
 public class PaymentProcessor implements PaymentService {
+
+    private static final Logger log = Logger.getLogger(PaymentProcessor.class.getName());
 
     private final PaymentIdGenerator paymentIdGenerator;
     private final PaymentFeeCalculator paymentFeeCalculator;
     private final PaymentRepository paymentsRepository;
     private final TimeProvider timeProvider;
+
+    public PaymentProcessor(PaymentIdGenerator paymentIdGenerator, PaymentFeeCalculator paymentFeeCalculator, PaymentRepository paymentsRepository, TimeProvider timeProvider) {
+        this.paymentIdGenerator = paymentIdGenerator;
+        this.paymentFeeCalculator = paymentFeeCalculator;
+        this.paymentsRepository = paymentsRepository;
+        this.timeProvider = timeProvider;
+    }
 
     // @Retry(attempts = 2)
     // @Timer(timeUnit = NS)
