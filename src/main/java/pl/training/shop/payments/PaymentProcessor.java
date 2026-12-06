@@ -1,18 +1,22 @@
 package pl.training.shop.payments;
 
-import lombok.RequiredArgsConstructor;
-import org.javamoney.moneta.Money;
 import org.springframework.stereotype.Component;
 import pl.training.shop.time.TimeProvider;
 
 @Component
-@RequiredArgsConstructor
 public class PaymentProcessor implements PaymentService {
 
     private final PaymentIdGenerator paymentIdGenerator;
     private final PaymentFeeCalculator paymentFeeCalculator;
     private final PaymentRepository paymentsRepository;
     private final TimeProvider timeProvider;
+
+    public PaymentProcessor(PaymentIdGenerator paymentIdGenerator, PaymentFeeCalculator paymentFeeCalculator, PaymentRepository paymentsRepository, TimeProvider timeProvider) {
+        this.paymentIdGenerator = paymentIdGenerator;
+        this.paymentFeeCalculator = paymentFeeCalculator;
+        this.paymentsRepository = paymentsRepository;
+        this.timeProvider = timeProvider;
+    }
 
     @Override
     public Payment process(PaymentRequest paymentRequest) {
