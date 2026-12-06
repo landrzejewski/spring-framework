@@ -2,17 +2,18 @@ package pl.training.shop.payments;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
-import lombok.extern.java.Log;
-import org.javamoney.moneta.Money;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import pl.training.shop.commons.Generator;
 import pl.training.shop.time.TimeProvider;
 
-@Log
+import java.util.logging.Logger;
+
 @Component
 public class PaymentProcessor implements PaymentService {
+
+    private static final Logger log = Logger.getLogger(PaymentProcessor.class.getName());
 
     private PaymentIdGenerator paymentIdGenerator;
     private PaymentFeeCalculator paymentFeeCalculator;

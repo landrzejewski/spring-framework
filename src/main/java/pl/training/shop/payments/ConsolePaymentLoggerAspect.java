@@ -1,16 +1,16 @@
 package pl.training.shop.payments;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
 
+import java.util.logging.Logger;
+
 @Aspect
 @Component
-@Log
-@RequiredArgsConstructor
 public class ConsolePaymentLoggerAspect {
+
+    private static final Logger log = Logger.getLogger(ConsolePaymentLoggerAspect.class.getName());
 
     private static final String LOG_FORMAT = "A new payment of %s has been initiated";
 
