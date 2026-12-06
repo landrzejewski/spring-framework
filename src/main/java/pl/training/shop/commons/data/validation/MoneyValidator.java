@@ -2,7 +2,8 @@ package pl.training.shop.commons.data.validation;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import org.javamoney.moneta.FastMoney;
+
+import java.math.BigDecimal;
 
 public class MoneyValidator implements ConstraintValidator<Money, String> {
 
@@ -17,7 +18,8 @@ public class MoneyValidator implements ConstraintValidator<Money, String> {
     public boolean isValid(String text, ConstraintValidatorContext context) {
         boolean isValid;
         try {
-            isValid = FastMoney.parse(text).isGreaterThanOrEqualTo(minValue);
+            var amount = pl.training.shop.payments.domain.Money.parse(text).amount();
+            isValid = amount.compareTo(BigDecimal.valueOf(minValue)) >= 0;
         } catch (Exception e) {
             return false;
         }

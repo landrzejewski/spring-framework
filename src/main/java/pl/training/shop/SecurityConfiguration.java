@@ -6,7 +6,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.oauth2.client.OAuth2LoginConfigurer;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.cors.CorsConfiguration;
 import pl.training.shop.security.GitHubGrantedAuthoritiesMapper;
 import pl.training.shop.security.KeycloakAuthoritiesConverter;
@@ -44,7 +44,7 @@ public class SecurityConfiguration {
                 .logout(config -> config
                         .logoutSuccessUrl("/index.html")
                         .invalidateHttpSession(true)
-                        .addLogoutHandler(new KeycloakLogoutHandler(new RestTemplate()))
+                        .addLogoutHandler(new KeycloakLogoutHandler(RestClient.create()))
                 )
                 .build();
     }

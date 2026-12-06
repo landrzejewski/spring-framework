@@ -1,15 +1,17 @@
 package pl.training.shop.commons.aop;
 
-import lombok.extern.java.Log;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
 
+import java.util.logging.Logger;
+
 @Aspect
 @Component
-@Log
 public class RetryAspect {
+
+    private static final Logger log = Logger.getLogger(RetryAspect.class.getName());
 
     @Around("@annotation(retry)")
     public Object tryExecute(ProceedingJoinPoint joinPoint, Retry retry) throws Throwable {
