@@ -2,19 +2,14 @@ package pl.training.shop.payments.integration;
 
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-import pl.training.shop.Application;
+import pl.training.shop.IntegrationTest;
 import pl.training.shop.payments.adapters.persistence.jpa.PaymentEntity;
 
 import static org.hamcrest.core.Is.is;
-import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.DEFINED_PORT;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -22,10 +17,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static pl.training.shop.payments.PaymentsFixtures.*;
 import static pl.training.shop.payments.domain.PaymentStatus.STARTED;
 
+// @IntegrationTest - pełny kontekst + MockMvc + bazy w kontenerach (zob. pl.training.shop.IntegrationTest)
 @WithMockUser(roles = "ADMIN")
-@SpringBootTest(classes = Application.class, webEnvironment = DEFINED_PORT)
-@AutoConfigureMockMvc
-@ExtendWith(SpringExtension.class)
+@IntegrationTest
 class PaymentRestAdapterIntegrationTest {
 
     @Autowired
