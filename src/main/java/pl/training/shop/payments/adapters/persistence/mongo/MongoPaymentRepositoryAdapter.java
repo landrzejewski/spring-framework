@@ -1,6 +1,5 @@
 package pl.training.shop.payments.adapters.persistence.mongo;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,11 +15,15 @@ import static org.springframework.transaction.annotation.Propagation.MANDATORY;
 
 @Transactional(propagation = MANDATORY)
 @Component
-@RequiredArgsConstructor
 public class MongoPaymentRepositoryAdapter implements PaymentRepository {
 
     private final MongoPaymentRepositoryMapper mapper;
     private final MongoPaymentRepository repository;
+
+    public MongoPaymentRepositoryAdapter(MongoPaymentRepositoryMapper mapper, MongoPaymentRepository repository) {
+        this.mapper = mapper;
+        this.repository = repository;
+    }
 
     @Override
     public Payment save(Payment payment) {

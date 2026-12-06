@@ -4,6 +4,3 @@ spring:
     username: admin
     password: admin
     driver-class-name: org.h2.Driver
-logging:
-  level:
-    org.javamoney.moneta: OFF

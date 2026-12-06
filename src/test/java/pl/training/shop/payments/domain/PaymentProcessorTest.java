@@ -1,6 +1,5 @@
 package pl.training.shop.payments.domain;
 
-import org.javamoney.moneta.Money;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,7 +17,7 @@ import static pl.training.shop.payments.domain.PaymentStatus.STARTED;
 @ExtendWith(MockitoExtension.class)
 public class PaymentProcessorTest {
 
-    private static final Money PAYMENT_FEE = Money.of(10, CURRENCY_CODE);
+    private static final Money PAYMENT_FEE = new Money(10, CURRENCY_CODE);
     private static final PaymentRequest PAYMENT_REQUEST = new PaymentRequest(1L, PAYMENT_VALUE);
 
     @Mock

@@ -1,7 +1,6 @@
 package pl.training.shop.payments.adapters.web;
 
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -16,11 +15,15 @@ import pl.training.shop.payments.ports.PaymentService;
 
 @RequestMapping("payments")
 @Controller
-@RequiredArgsConstructor
 public class PaymentWebController {
 
     private final PaymentService paymentService;
     private final PaymentWebMapper mapper;
+
+    public PaymentWebController(PaymentService paymentService, PaymentWebMapper mapper) {
+        this.paymentService = paymentService;
+        this.mapper = mapper;
+    }
 
     @GetMapping("process")
     public String showPaymentForm(Model model) {

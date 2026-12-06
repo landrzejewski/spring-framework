@@ -1,7 +1,7 @@
 package pl.training.shop.commons.data;
 
-import org.javamoney.moneta.Money;
 import org.mapstruct.Mapper;
+import pl.training.shop.payments.domain.Money;
 
 import java.util.Optional;
 import java.util.function.Function;

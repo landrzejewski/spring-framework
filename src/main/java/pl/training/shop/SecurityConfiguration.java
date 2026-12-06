@@ -11,7 +11,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.ExceptionTranslationFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import pl.training.shop.security.CustomEntryPoint;
 import pl.training.shop.security.RequestUrlAuthorizationManager;
@@ -20,6 +19,7 @@ import pl.training.shop.security.SecurityContextLoggingFilter;
 import java.util.List;
 
 import static org.springframework.http.HttpMethod.POST;
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 //@EnableWebSecurity(debug = true)
 @EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true/*, prePostEnabled = true*/)
@@ -124,7 +124,7 @@ public class SecurityConfiguration {
                 )
 
                 .logout(config -> config
-                        .logoutRequestMatcher(new AntPathRequestMatcher("/logout.html"))
+                        .logoutRequestMatcher(pathPattern("/logout.html"))
                         .logoutSuccessUrl("/login.html")
                         .invalidateHttpSession(true)
                 )
