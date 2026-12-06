@@ -1,8 +1,5 @@
 package pl.training;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.extern.java.Log;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -11,22 +8,27 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 
 import java.time.Instant;
+import java.util.logging.Logger;
 
-@Log
 @Controller
-@RequiredArgsConstructor
 public class ChatController {
+
+    private static final Logger log = Logger.getLogger(ChatController.class.getName());
 
     private final InMemoryChatUserRepository repository;
     private final SimpMessagingTemplate messagingTemplate;
     private final SystemMessageSender sender;
 
     @Value("${main-topic}")
-    @Setter
     private String mainTopic;
     @Value("${private-topic-prefix}")
-    @Setter
     private String privateTopicPrefix;
+
+    public ChatController(InMemoryChatUserRepository repository, SimpMessagingTemplate messagingTemplate, SystemMessageSender sender) {
+        this.repository = repository;
+        this.messagingTemplate = messagingTemplate;
+        this.sender = sender;
+    }
 
     @MessageMapping("/chat")
     public void onMessage(ChatMessage chatMessage, @Header("simpSessionId") String socketId, SimpMessageHeaderAccessor headerAccessor) {
@@ -51,6 +53,14 @@ public class ChatController {
     public void onUserUpdate(UserStatus userStatus, @Header("simpSessionId") String sessionId) {
         repository.updateStatus(sessionId, userStatus);
         sender.sendUserList();
+    }
+
+    public void setMainTopic(String mainTopic) {
+        this.mainTopic = mainTopic;
+    }
+
+    public void setPrivateTopicPrefix(String privateTopicPrefix) {
+        this.privateTopicPrefix = privateTopicPrefix;
     }
 
     /*@MessageMapping("/chat")

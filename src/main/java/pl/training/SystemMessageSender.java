@@ -1,14 +1,11 @@
 package pl.training;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 @Component
-@RequiredArgsConstructor
 public class SystemMessageSender {
 
     private static final String SYSTEM_SENDER = "System";
@@ -17,14 +14,16 @@ public class SystemMessageSender {
     private final InMemoryChatUserRepository repository;
 
     @Value("${main-topic}")
-    @Setter
     private String mainTopic;
     @Value("${user-list-topic}")
-    @Setter
     private String userListTopic;
     @Value("${time-topic}")
-    @Setter
     private String timeTopic;
+
+    public SystemMessageSender(SimpMessagingTemplate messagingTemplate, InMemoryChatUserRepository repository) {
+        this.messagingTemplate = messagingTemplate;
+        this.repository = repository;
+    }
 
     public void sendToAll(String text) {
         var message = ChatMessage.builder()
@@ -44,6 +43,18 @@ public class SystemMessageSender {
     @Scheduled(fixedRate = 1_000)
     public void sendTimestamp() {
         messagingTemplate.convertAndSend(timeTopic, new ServerTime());
+    }
+
+    public void setMainTopic(String mainTopic) {
+        this.mainTopic = mainTopic;
+    }
+
+    public void setUserListTopic(String userListTopic) {
+        this.userListTopic = userListTopic;
+    }
+
+    public void setTimeTopic(String timeTopic) {
+        this.timeTopic = timeTopic;
     }
 
 }

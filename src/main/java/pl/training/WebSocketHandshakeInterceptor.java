@@ -1,6 +1,5 @@
 package pl.training;
 
-import lombok.extern.java.Log;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
@@ -10,9 +9,11 @@ import org.springframework.web.socket.server.HandshakeInterceptor;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.logging.Logger;
 
-@Log
 public class WebSocketHandshakeInterceptor implements HandshakeInterceptor {
+
+    private static final Logger log = Logger.getLogger(WebSocketHandshakeInterceptor.class.getName());
 
     @Override
     public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response, WebSocketHandler wsHandler, Map<String, Object> attributes) throws Exception {

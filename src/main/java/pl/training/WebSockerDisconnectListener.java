@@ -1,21 +1,26 @@
 package pl.training;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
+import java.util.logging.Logger;
+
 import static pl.training.WebSocketUtils.getSocketId;
 
-@Log
 @Component
-@RequiredArgsConstructor
 public class WebSockerDisconnectListener {
+
+    private static final Logger log = Logger.getLogger(WebSockerDisconnectListener.class.getName());
 
     private final SystemMessageSender sender;
     private final InMemoryChatUserRepository repository;
+
+    public WebSockerDisconnectListener(SystemMessageSender sender, InMemoryChatUserRepository repository) {
+        this.sender = sender;
+        this.repository = repository;
+    }
 
     @Async
     @EventListener

@@ -1,37 +1,31 @@
 services:
   mail:
-    image: djfarrelly/maildev
-    command: home/node/bin/maildev --web 8082 --smtp 10025
+    image: maildev/maildev:3.0.0
+    environment:
+      MAILDEV_WEB_PORT: 8082
+      MAILDEV_SMTP_PORT: 10025
     ports:
       - "8082:8082"
       - "10025:10025"
   artemis:
-    image: quay.io/artemiscloud/activemq-artemis-broker:latest
+    image: apache/activemq-artemis:2.44.0-alpine
     ports:
       - "5672:5672"
       - "61616:61616"
     environment:
-      AMQ_USER: "admin"
-      AMQ_PASSWORD: "admin"
-  zookeeper:
-    image: wurstmeister/zookeeper
-    ports:
-      - "2181:2181"
+      ARTEMIS_USER: "admin"
+      ARTEMIS_PASSWORD: "admin"
+      ANONYMOUS_LOGIN: "true"
   kafka:
-    image: wurstmeister/kafka
-    depends_on:
-      - zookeeper
+    image: apache/kafka:4.4.0
     ports:
       - "9092:9092"
-    environment:
-      - KAFKA_ADVERTISED_HOST_NAME=localhost
-      - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
   redis:
-    image: redis
+    image: redis:8
     ports:
       - "6379:6379"
   hazelcast:
-    image: hazelcast/hazelcast
+    image: hazelcast/hazelcast:5.7
     ports:
       - "5701:5701"
     environment:
