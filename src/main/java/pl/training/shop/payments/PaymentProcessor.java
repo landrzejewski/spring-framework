@@ -1,20 +1,23 @@
 package pl.training.shop.payments;
 
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
-import lombok.extern.java.Log;
-import org.javamoney.moneta.Money;
 import pl.training.shop.time.TimeProvider;
 
-@Log
-@RequiredArgsConstructor
+import java.util.logging.Logger;
+
 public class PaymentProcessor implements PaymentService {
+
+    private static final Logger log = Logger.getLogger(PaymentProcessor.class.getName());
 
     private final PaymentIdGenerator paymentIdGenerator;
     private final PaymentFeeCalculator paymentFeeCalculator;
     private final PaymentRepository paymentsRepository;
-    @Setter
     private TimeProvider timeProvider;
+
+    public PaymentProcessor(PaymentIdGenerator paymentIdGenerator, PaymentFeeCalculator paymentFeeCalculator, PaymentRepository paymentsRepository) {
+        this.paymentIdGenerator = paymentIdGenerator;
+        this.paymentFeeCalculator = paymentFeeCalculator;
+        this.paymentsRepository = paymentsRepository;
+    }
 
     @Override
     public Payment process(PaymentRequest paymentRequest) {
@@ -50,6 +53,10 @@ public class PaymentProcessor implements PaymentService {
     // Metoda do sprzątania - wołana po przed zniszczeniem beana (zwolnieniem referencji), działa tylko dal scope SINGLETON i przy prawidłowym zatrzymaniu kontenera
     public void destroy() {
         log.info("Destroying Payment processor");
+    }
+
+    public void setTimeProvider(TimeProvider timeProvider) {
+        this.timeProvider = timeProvider;
     }
 
 }
