@@ -1,6 +1,5 @@
 package pl.training.shop.commons.aop;
 
-import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -11,10 +10,13 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 @Aspect
 @Component
-@RequiredArgsConstructor
 public class TransactionAspect {
 
     private final PlatformTransactionManager platformTransactionManager;
+
+    public TransactionAspect(PlatformTransactionManager platformTransactionManager) {
+        this.platformTransactionManager = platformTransactionManager;
+    }
 
     @Around("@annotation(pl.training.shop.commons.aop.Atomic) || within(@pl.training.shop.commons.aop.Atomic *)")
     public Object runWithTransaction(ProceedingJoinPoint joinPoint) throws Throwable {
