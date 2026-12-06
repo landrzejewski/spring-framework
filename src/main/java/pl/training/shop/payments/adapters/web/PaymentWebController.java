@@ -1,7 +1,6 @@
 package pl.training.shop.payments.adapters.web;
 
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,11 +13,15 @@ import pl.training.shop.payments.ports.PaymentService;
 
 @RequestMapping("payments")
 @Controller
-@RequiredArgsConstructor
 public class PaymentWebController {
 
     private final PaymentService paymentService;
     private final PaymentWebMapper mapper;
+
+    public PaymentWebController(PaymentService paymentService, PaymentWebMapper mapper) {
+        this.paymentService = paymentService;
+        this.mapper = mapper;
+    }
 
     @GetMapping("process")
     public String showPaymentForm(Model model) {

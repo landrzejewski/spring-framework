@@ -1,6 +1,5 @@
 package pl.training.shop.commons.aop;
 
-import lombok.extern.java.Log;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.aopalliance.intercept.MethodInvocation;
 import org.springframework.stereotype.Component;
@@ -9,12 +8,14 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.logging.Logger;
 
 import static java.util.stream.Collectors.joining;
 
 @Component
-@Log
 public class CacheAspect implements MethodInterceptor {
+
+    private static final Logger log = Logger.getLogger(CacheAspect.class.getName());
 
     private final Map<String, Object> cache = Collections.synchronizedMap(new HashMap<>());
 

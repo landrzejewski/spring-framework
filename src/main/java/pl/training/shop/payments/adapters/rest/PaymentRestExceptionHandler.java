@@ -1,6 +1,5 @@
 package pl.training.shop.payments.adapters.rest;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -16,10 +15,13 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Order(HIGHEST_PRECEDENCE)
 @RestControllerAdvice("pl.training.shop.payments.adapters.rest")
-@RequiredArgsConstructor
 public class PaymentRestExceptionHandler {
 
     private final RestExceptionResponseBuilder responseBuilder;
+
+    public PaymentRestExceptionHandler(RestExceptionResponseBuilder responseBuilder) {
+        this.responseBuilder = responseBuilder;
+    }
 
     @ExceptionHandler(PaymentNotFoundException.class)
     public ResponseEntity<ExceptionDto> onPaymentNotFound(PaymentNotFoundException paymentNotFoundException, Locale locale) {

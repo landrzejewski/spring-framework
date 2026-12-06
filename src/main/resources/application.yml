@@ -14,15 +14,16 @@ spring:
   #  jpa:
 #    hibernate:
 #      ddl-auto: create-drop
-  data:
-    mongodb:
-      username: admin
-      password: admin
-      database: payments
-      host: localhost
-      port: 27017
-      authentication-database: admin
-      # auto-index-creation: true
+  mongodb:
+    username: admin
+    password: admin
+    database: payments
+    host: localhost
+    port: 27017
+    authentication-database: admin
+#  data:
+#    mongodb:
+#      auto-index-creation: true
   messages:
     basename: exceptions,text
 #management:
@@ -30,7 +31,4 @@ spring:
 #    web:
 #      exposure:
 #        include: "*"
-logging:
-  level:
-    org.javamoney.moneta: OFF
 

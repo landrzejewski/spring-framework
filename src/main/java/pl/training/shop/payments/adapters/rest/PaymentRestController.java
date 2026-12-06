@@ -1,6 +1,5 @@
 package pl.training.shop.payments.adapters.rest;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -14,12 +13,16 @@ import static pl.training.shop.payments.domain.PaymentStatus.STARTED;
 
 @RequestMapping("/api/payments")
 @RestController
-@RequiredArgsConstructor
 // Pełni rolę adaptera, analogicznie jak na warstwie utrwalania
 public class PaymentRestController {
 
     private final PaymentService paymentService;
     private final PaymentRestMapper mapper;
+
+    public PaymentRestController(PaymentService paymentService, PaymentRestMapper mapper) {
+        this.paymentService = paymentService;
+        this.mapper = mapper;
+    }
 
     @PostMapping
     public ResponseEntity<PaymentDto> process(@RequestBody /*@Valid*/ @Validated(Base.class) PaymentRequestDto paymentRequestDto) {
