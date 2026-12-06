@@ -1,12 +1,11 @@
 package pl.training.shop.payments;
 
-import lombok.extern.java.Log;
-import org.javamoney.moneta.Money;
-
 import java.time.Instant;
+import java.util.logging.Logger;
 
-@Log
 public class PaymentProcessor {
+
+    private static final Logger log = Logger.getLogger(PaymentProcessor.class.getName());
 
     private static final String LOG_FORMAT = "A new payment of %s has been initiated";
 
