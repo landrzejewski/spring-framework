@@ -1,13 +1,15 @@
 package pl.training.shop.commons;
 
-import lombok.extern.java.Log;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.stereotype.Component;
 
+import java.util.logging.Logger;
+
 // @Component
-@Log
 public class LoggingBeanPostProcessor implements BeanPostProcessor {
+
+    private static final Logger log = Logger.getLogger(LoggingBeanPostProcessor.class.getName());
 
     @Override
     public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {

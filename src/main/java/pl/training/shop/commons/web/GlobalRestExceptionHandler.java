@@ -1,7 +1,5 @@
 package pl.training.shop.commons.web;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -12,17 +10,23 @@ import pl.training.shop.commons.data.validation.ValidationExceptionMapper;
 
 import java.util.Locale;
 import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 
-@Log
 @ControllerAdvice(annotations = RestController.class)
-@RequiredArgsConstructor
 public class GlobalRestExceptionHandler {
+
+    private static final Logger log = Logger.getLogger(GlobalRestExceptionHandler.class.getName());
 
     private final RestExceptionResponseBuilder responseBuilder;
     private final ValidationExceptionMapper validationExceptionMapper;
+
+    public GlobalRestExceptionHandler(RestExceptionResponseBuilder responseBuilder, ValidationExceptionMapper validationExceptionMapper) {
+        this.responseBuilder = responseBuilder;
+        this.validationExceptionMapper = validationExceptionMapper;
+    }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ExceptionDto> onException(Exception exception, Locale locale) {

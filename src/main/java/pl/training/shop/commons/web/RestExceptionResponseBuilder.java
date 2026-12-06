@@ -1,6 +1,5 @@
 package pl.training.shop.commons.web;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,12 +8,15 @@ import org.springframework.stereotype.Component;
 import java.util.Locale;
 
 @Component
-@RequiredArgsConstructor
 public class RestExceptionResponseBuilder {
 
     private static final String DEFAULT_DESCRIPTION = "Unknown error";
 
     private final MessageSource messageSource;
+
+    public RestExceptionResponseBuilder(MessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
 
     public ResponseEntity<ExceptionDto> build(String description, HttpStatus status) {
         return ResponseEntity.status(status)

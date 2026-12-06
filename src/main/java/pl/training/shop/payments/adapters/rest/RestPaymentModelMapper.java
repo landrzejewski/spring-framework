@@ -1,7 +1,7 @@
 package pl.training.shop.payments.adapters.rest;
 
-import org.javamoney.moneta.Money;
 import org.springframework.stereotype.Component;
+import pl.training.shop.payments.domain.Money;
 import pl.training.shop.payments.domain.Payment;
 import pl.training.shop.payments.domain.PaymentRequest;
 import pl.training.shop.payments.domain.PaymentStatus;

@@ -1,7 +1,6 @@
 package pl.training.shop.payments.adapters.rest;
 
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,11 +13,15 @@ import pl.training.shop.payments.domain.PaymentProcessor;
 
 @RequestMapping("api/payments")
 @RestController
-@RequiredArgsConstructor
 public class PaymentProcessorRestController {
 
     private final PaymentProcessor paymentProcessor;
     private final RestPaymentModelMapper mapper;
+
+    public PaymentProcessorRestController(PaymentProcessor paymentProcessor, RestPaymentModelMapper mapper) {
+        this.paymentProcessor = paymentProcessor;
+        this.mapper = mapper;
+    }
 
     @PostMapping
     public ResponseEntity<PaymentDto> process(/*@Valid*/ @Validated(Base.class) @RequestBody PaymentRequestDto paymentRequestDto) {
