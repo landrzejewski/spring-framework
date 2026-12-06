@@ -1,13 +1,15 @@
 package pl.training.shop;
 
-import lombok.extern.java.Log;
-import org.javamoney.moneta.Money;
 import pl.training.shop.payments.*;
+import pl.training.shop.payments.Money;
 import pl.training.shop.time.SystemTimeProvider;
 import pl.training.shop.time.TimeProvider;
 
-@Log
+import java.util.logging.Logger;
+
 public class Application {
+
+    private static final Logger log = Logger.getLogger(Application.class.getName());
 
     private static final String DEFAULT_CURRENCY_CODE = "PLN";
 
@@ -40,7 +42,7 @@ public class Application {
         var paymentsProcessor = paymentService(paymentIdGenerator(), paymentFeeCalculator(), paymentRepository(), timeProvider());
         var paymentService = paymentServiceWithLogging(paymentsProcessor);
         //-------------
-        var paymentRequest = new PaymentRequest(1L, Money.of(1_000, DEFAULT_CURRENCY_CODE));
+        var paymentRequest = new PaymentRequest(1L, new Money(1_000, DEFAULT_CURRENCY_CODE));
         var payment = paymentService.process(paymentRequest);
         log.info(payment.toString());
     }

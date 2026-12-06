@@ -1,15 +1,18 @@
 package pl.training.shop.payments;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.java.Log;
+import java.util.logging.Logger;
 
-@Log
-@RequiredArgsConstructor
 public class ConsoleLoggerPaymentServiceProxy implements PaymentService {
+
+    private static final Logger log = Logger.getLogger(ConsoleLoggerPaymentServiceProxy.class.getName());
 
     private static final String LOG_FORMAT = "A new payment of %s has been initiated";
 
     private final PaymentService paymentService;
+
+    public ConsoleLoggerPaymentServiceProxy(PaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
 
     @Override
     public Payment process(PaymentRequest paymentRequest) {
