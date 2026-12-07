@@ -32,6 +32,24 @@ public class PaymentProcessor {
         return paymentsRepository.save(payment);
     }
 
+    public Payment changeStatus(String id, PaymentStatus status) {
+        var payment = getPayment(id);
+        if (!payment.getStatus().canChangeTo(status)) {
+            throw new InvalidPaymentStatusChangeException(payment.getStatus(), status);
+        }
+        return paymentsRepository.save(payment.withStatus(status));
+    }
+
+    public void delete(String id) {
+        var payment = getPayment(id);
+        paymentsRepository.deleteById(payment.getId());
+    }
+
+    private Payment getPayment(String id) {
+        return paymentsRepository.findById(id)
+                .orElseThrow(PaymentNotFoundException::new);
+    }
+
     private Payment createPayment(Money paymentValue) {
         return Payment.builder()
                 .id(paymentIdGenerator.getNext())

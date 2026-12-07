@@ -4,7 +4,6 @@ import org.springframework.stereotype.Component;
 import pl.training.shop.payments.domain.Money;
 import pl.training.shop.payments.domain.Payment;
 import pl.training.shop.payments.domain.PaymentRequest;
-import pl.training.shop.payments.domain.PaymentStatus;
 
 @Component
 public class RestPaymentModelMapper {
@@ -23,8 +22,9 @@ public class RestPaymentModelMapper {
         return paymentDto;
     }
 
-    public PaymentStatus toDomain(String status) {
-        return PaymentStatus.valueOf(status);
+    public PaymentDtoV2 toDtoV2(Payment payment) {
+        var value = payment.getValue();
+        return new PaymentDtoV2(payment.getId(), value.amount(), value.currency().getCurrencyCode(), payment.getStatus().name(), payment.getTimestamp());
     }
 
 }

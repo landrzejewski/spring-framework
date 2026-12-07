@@ -46,4 +46,9 @@ public class JpaPaymentRepositoryAdapter implements PaymentRepository {
         return mapper.toDomain(page);
     }
 
+    @Override
+    public void deleteById(String id) {
+        repository.deleteById(id);
+    }
+
 }

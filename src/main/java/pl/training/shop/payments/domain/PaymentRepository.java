@@ -13,4 +13,6 @@ public interface PaymentRepository {
 
     ResultPage<Payment> findByStatus(PaymentStatus status, PageDefinition pageDefinition);
 
+    void deleteById(String id);
+
 }
