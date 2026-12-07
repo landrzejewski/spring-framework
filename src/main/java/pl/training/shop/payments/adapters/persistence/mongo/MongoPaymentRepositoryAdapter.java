@@ -44,4 +44,9 @@ public class MongoPaymentRepositoryAdapter implements PaymentRepository {
         return mapper.toDomain(result);
     }
 
+    @Override
+    public void deleteById(String id) {
+        repository.deleteById(id);
+    }
+
 }

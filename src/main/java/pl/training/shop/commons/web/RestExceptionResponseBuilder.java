@@ -1,16 +1,18 @@
 package pl.training.shop.commons.web;
 
 import org.springframework.context.MessageSource;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Component;
 
 import java.util.Locale;
 
+// Tworzy opis błędu w formacie ProblemDetail (RFC 9457) - treść (detail) pobierana z MessageSource
+// w języku klienta, kluczem jest prosta nazwa klasy wyjątku (np. PaymentNotFoundException)
 @Component
 public class RestExceptionResponseBuilder {
 
-    private static final String EMPTY_DESCRIPTION = "Unknown error";
+    private static final String DEFAULT_DESCRIPTION = "Unknown error";
 
     private final MessageSource messageSource;
 
@@ -18,18 +20,13 @@ public class RestExceptionResponseBuilder {
         this.messageSource = messageSource;
     }
 
-    public ResponseEntity<ExceptionDto> build(Exception exception, HttpStatus status, Locale locale) {
-        return build(getLocalizedMessage(exception, locale), status);
+    public ProblemDetail build(Exception exception, HttpStatusCode status, Locale locale, Object... arguments) {
+        return ProblemDetail.forStatusAndDetail(status, getLocalizedMessage(exception, locale, arguments));
     }
 
-    public ResponseEntity<ExceptionDto> build(String description, HttpStatus status) {
-        return ResponseEntity.status(status)
-                .body(new ExceptionDto(description));
-    }
-
-    public String getLocalizedMessage(Exception exception, Locale locale, String...parameters) {
+    public String getLocalizedMessage(Exception exception, Locale locale, Object... arguments) {
         var key = exception.getClass().getSimpleName();
-        return messageSource.getMessage(key, parameters, EMPTY_DESCRIPTION, locale);
+        return messageSource.getMessage(key, arguments, DEFAULT_DESCRIPTION, locale);
     }
 
 }

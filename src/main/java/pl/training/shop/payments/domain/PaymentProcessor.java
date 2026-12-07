@@ -61,6 +61,21 @@ public class PaymentProcessor implements PaymentService {
         return paymentsRepository.findByStatus(paymentStatus, page);
     }
 
+    @Override
+    public Payment changeStatus(String id, PaymentStatus status) {
+        var payment = getById(id);
+        if (!payment.getStatus().canChangeTo(status)) {
+            throw new InvalidPaymentStatusChangeException(payment.getStatus(), status);
+        }
+        return paymentsRepository.save(payment.withStatus(status));
+    }
+
+    @Override
+    public void delete(String id) {
+        var payment = getById(id);
+        paymentsRepository.deleteById(payment.getId());
+    }
+
     public void init() {
         log.info("Initializing Payment processor");
     }

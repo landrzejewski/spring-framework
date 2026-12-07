@@ -14,4 +14,8 @@ public interface PaymentService {
 
     ResultPage<Payment> getByStatus(PaymentStatus paymentStatus, Page page);
 
+    Payment changeStatus(String id, PaymentStatus status);
+
+    void delete(String id);
+
 }
