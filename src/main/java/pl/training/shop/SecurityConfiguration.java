@@ -18,6 +18,8 @@ import pl.training.shop.security.SecurityContextLoggingFilter;
 
 import java.util.List;
 
+import static org.springframework.http.HttpHeaders.ETAG;
+import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 
@@ -87,7 +89,8 @@ public class SecurityConfiguration {
     public CorsConfiguration corsConfiguration() {
         var corsConfig = new CorsConfiguration();
         corsConfig.setAllowedOrigins(List.of("http://localhost:4800"));
-        corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH"));
+        corsConfig.setExposedHeaders(List.of(LOCATION, ETAG)); // nagłówki odpowiedzi dostępne dla JavaScript
         corsConfig.setAllowedHeaders(List.of("*"));
         corsConfig.setAllowCredentials(true);
         return corsConfig;

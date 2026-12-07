@@ -29,7 +29,7 @@ Przykłady (src/test/java/pl/training/shop):
 | `payments/adapters/persistence/jpa/JpaPaymentRepositorySqlTest` | `@Sql` (klasa/metoda, `statements`), `@SqlMergeMode`, `TestEntityManager`, `JdbcTestUtils`, `@BeforeTransaction`/`@AfterTransaction`, rollback |
 | `payments/adapters/persistence/jpa/JpaPaymentRepositoryPostgresTest` | Testcontainers (PostgreSQL), `@Container`, `@DynamicPropertySource` |
 | `payments/adapters/persistence/mongo/MongoPaymentRepositoryTest` | `@DataMongoTest`, Testcontainers (MongoDB), `@ServiceConnection` |
-| `payments/adapters/rest/PaymentRestControllerTest` | `@WebMvcTest`, `MockMvcTester` (AssertJ), `@MockitoBean`, `ArgumentCaptor`, `@Nested`, `@TestPropertySource`, i18n, walidacja, CSRF |
+| `payments/adapters/rest/PaymentRestControllerTest` | `@WebMvcTest`, `MockMvcTester` (AssertJ), `@MockitoBean`, `ArgumentCaptor`, `@Nested`, `@TestPropertySource`, i18n, walidacja, CSRF, `ProblemDetail`, ETag (304/412), wersjonowanie API, PATCH/DELETE |
 | `payments/adapters/rest/PaymentRestAdapterTest` | `@WebMvcTest` z klasycznym `MockMvc` i `@TestConfiguration` |
 | `payments/adapters/rest/PaymentDtoJsonTest` | `@JsonTest`, `JacksonTester` |
 | `payments/adapters/web/PaymentWebControllerTest` | testy widoków Thymeleaf: model, błędy formularza, przekierowania, atrybuty flash |
@@ -38,3 +38,16 @@ Przykłady (src/test/java/pl/training/shop):
 | `payments/integration/PaymentsEndToEndTest` | serwer na losowym porcie, `RestTestClient`, `@TestBean`, `@MockitoSpyBean`, `@Sql(executionPhase = AFTER_TEST_METHOD)` |
 | `IntegrationTest` | własna meta-adnotacja + współdzielenie kontekstu (context caching) |
 | `TestcontainersConfiguration`, `TestApplication` | kontenery jako beany z `@ServiceConnection`, uruchamianie aplikacji z kontenerami |
+
+
+# Przykłady REST/MVC (żądania w client.http)
+
+- metody i kody HTTP: POST (201 + Location), PATCH - częściowa aktualizacja (200, 409), DELETE (204, 404) - `PaymentRestController`
+- obsługa błędów REST: odpowiedzi w formacie `ProblemDetail` (RFC 9457, application/problem+json) z opisem z MessageSource,
+  wyjątki aplikacji - `PaymentRestExceptionHandler`, standardowe wyjątki Spring MVC (400, 415, ...)
+  - `GlobalRestExceptionHandler extends ResponseEntityExceptionHandler` (zakres: kontrolery REST, strony HTML bez zmian)
+- żądania warunkowe i cache: `ETag` + `If-None-Match` (304), `If-Match` (412), `Cache-Control` - `PaymentETag`, `PaymentRestController`
+- wersjonowanie API (Spring Framework 7): nagłówek `API-Version`, `@GetMapping(version = ...)`, nagłówki Deprecation/Sunset - `WebConfiguration`
+- walidacja parametrów metod (`@Min`, `@Max` na `@RequestParam`) i konwersja parametrów (`PaymentStatusConverter`)
+- `WebMvcConfigurer`: interceptory (`RequestTimeInterceptor`), konwertery, wersjonowanie - `WebConfiguration`, CORS - `SecurityConfiguration`
+- dokumentacja OpenAPI (springdoc): /v3/api-docs, /swagger-ui.html

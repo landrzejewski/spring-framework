@@ -26,6 +26,7 @@ spring:
 #      auto-index-creation: true
   messages:
     basename: exceptions,text
+    fallback-to-system-locale: false # brak tłumaczenia dla języka klienta -> plik domyślny (bez sufiksu), a nie język serwera
 #management:
 #  endpoints:
 #    web:
