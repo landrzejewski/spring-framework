@@ -59,6 +59,7 @@ client_id=training-client&grant_type=refresh_token&refresh_token={{ refreshToken
 
 ### Pobranie płatności (wersja 1.0 - domyślna, odpowiedź z nagłówkami Deprecation/Sunset, ETag i Cache-Control)
 GET http://localhost:8080/api/payments/{{paymentId}}
+Authorization: bearer {{token}}
 Accept: application/json
 
 > {%
@@ -67,21 +68,25 @@ Accept: application/json
 
 ### Żądanie warunkowe - 304 Not Modified, jeśli zasób się nie zmienił
 GET http://localhost:8080/api/payments/{{paymentId}}
+Authorization: bearer {{token}}
 Accept: application/json
 If-None-Match: {{eTag}}
 
 ### Wersja 2.0 API (nagłówek API-Version) - inna reprezentacja zasobu
 GET http://localhost:8080/api/payments/{{paymentId}}
+Authorization: bearer {{token}}
 Accept: application/json
 API-Version: 2.0
 
 ### Nieobsługiwana wersja API - 400 Bad Request
 GET http://localhost:8080/api/payments/{{paymentId}}
+Authorization: bearer {{token}}
 Accept: application/json
 API-Version: 3.0
 
 ### Zmiana statusu z nieaktualnym ETag - 412 Precondition Failed (ProblemDetail)
 PATCH http://localhost:8080/api/payments/{{paymentId}}
+Authorization: bearer {{token}}
 Content-Type: application/json
 If-Match: "stale"
 
@@ -91,6 +96,7 @@ If-Match: "stale"
 
 ### Zmiana statusu (częściowa aktualizacja) - 200 OK + nowy ETag
 PATCH http://localhost:8080/api/payments/{{paymentId}}
+Authorization: bearer {{token}}
 Content-Type: application/json
 If-Match: {{eTag}}
 
@@ -100,6 +106,7 @@ If-Match: {{eTag}}
 
 ### Niedozwolona zmiana statusu - 409 Conflict (ProblemDetail z dodatkowymi polami)
 PATCH http://localhost:8080/api/payments/{{paymentId}}
+Authorization: bearer {{token}}
 Content-Type: application/json
 Accept-Language: pl-PL
 
@@ -109,31 +116,37 @@ Accept-Language: pl-PL
 
 ### Niepoprawny JSON - 400 Bad Request (ProblemDetail)
 PATCH http://localhost:8080/api/payments/{{paymentId}}
+Authorization: bearer {{token}}
 Content-Type: application/json
 
 { "status":
 
 ### Wyszukiwanie - status bez rozróżniania wielkości liter (PaymentStatusConverter)
 GET http://localhost:8080/api/payments?status=confirmed&pageSize=2
+Authorization: bearer {{token}}
 Accept: application/json
 
 ### Walidacja parametrów - 400 Bad Request (pageSize > 100)
 GET http://localhost:8080/api/payments?status=STARTED&pageSize=500
+Authorization: bearer {{token}}
 Accept: application/json
 
 ### Nieobsługiwany typ treści - 415 Unsupported Media Type
 POST http://localhost:8080/api/payments
+Authorization: bearer {{token}}
 Content-Type: text/plain
 
 100 PLN
 
 ### Usunięcie płatności - 204 No Content (ponownie: 404 Not Found)
 DELETE http://localhost:8080/api/payments/{{paymentId}}
+Authorization: bearer {{token}}
 
 ### CORS - zapytanie wstępne (preflight) wysyłane przez przeglądarkę
 OPTIONS http://localhost:8080/api/payments
-Origin: http://localhost:4200
+Origin: https://domena.pl
 Access-Control-Request-Method: PATCH
 
 ### Dokumentacja OpenAPI (interfejs: http://localhost:8080/swagger-ui.html)
 GET http://localhost:8080/v3/api-docs
+Authorization: bearer {{token}}

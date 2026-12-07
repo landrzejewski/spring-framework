@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.web.accept.StandardApiVersionDeprecationHandler;
 import org.springframework.web.servlet.config.annotation.ApiVersionConfigurer;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import pl.training.shop.commons.web.RequestTimeInterceptor;
@@ -15,9 +14,6 @@ import pl.training.shop.payments.adapters.rest.PaymentStatusConverter;
 
 import java.net.URI;
 import java.time.ZonedDateTime;
-
-import static org.springframework.http.HttpHeaders.ETAG;
-import static org.springframework.http.HttpHeaders.LOCATION;
 
 // WebMvcConfigurer - punkt rozszerzeń Spring MVC (dodaje się do autokonfiguracji Spring Boot, nie zastępuje jej)
 @Configuration
@@ -42,17 +38,8 @@ public class WebConfiguration implements WebMvcConfigurer {
                 .setDeprecationHandler(deprecationHandler);
     }
 
-    // CORS - dostęp do API z aplikacji przeglądarkowych z innych domen; exposedHeaders - nagłówki odpowiedzi,
-    // które JavaScript może odczytać (np. Location po utworzeniu zasobu, ETag do żądań warunkowych)
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/api/**")
-                .allowedOrigins("http://localhost:4200")
-                .allowedMethods("GET", "POST", "PATCH", "DELETE")
-                .allowedHeaders("*")
-                .exposedHeaders(LOCATION, ETAG)
-                .maxAge(3600);
-    }
+    // CORS konfigurowany w SecurityConfiguration - zapytania wstępne (preflight) obsługuje filtr Spring Security,
+    // zanim żądanie dotrze do Spring MVC
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {

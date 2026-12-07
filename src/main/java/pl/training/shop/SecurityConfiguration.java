@@ -15,6 +15,8 @@ import pl.training.shop.security.KeycloakLogoutHandler;
 
 import java.util.List;
 
+import static org.springframework.http.HttpHeaders.ETAG;
+import static org.springframework.http.HttpHeaders.LOCATION;
 import static org.springframework.security.config.Customizer.withDefaults;
 
 @Configuration
@@ -25,8 +27,9 @@ public class SecurityConfiguration {
     public CorsConfiguration corsConfiguration() {
         var corsConfig = new CorsConfiguration();
         corsConfig.setAllowedOrigins(List.of("https://domena.pl"));
-        corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
         corsConfig.setAllowedHeaders(List.of("*"));
+        corsConfig.setExposedHeaders(List.of(LOCATION, ETAG)); // nagłówki odpowiedzi dostępne dla JavaScript
         corsConfig.setAllowCredentials(true);
         return corsConfig;
     }
