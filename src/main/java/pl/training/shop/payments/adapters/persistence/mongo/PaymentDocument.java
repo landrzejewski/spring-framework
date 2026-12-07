@@ -1,6 +1,7 @@
 package pl.training.shop.payments.adapters.persistence.mongo;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.Instant;
@@ -14,6 +15,7 @@ public class PaymentDocument {
     private double value;
     private String currencyCode;
     private Instant timestamp;
+    @Indexed // indeks tworzony przy starcie, gdy spring.data.mongodb.auto-index-creation=true
     private String status;
 
     public String getId() {
