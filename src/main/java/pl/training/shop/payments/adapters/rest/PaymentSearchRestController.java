@@ -4,11 +4,11 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pl.training.shop.commons.data.PageDefinition;
 import pl.training.shop.commons.data.ResultPage;
-import pl.training.shop.commons.web.ExceptionDto;
 import pl.training.shop.payments.domain.Payment;
 import pl.training.shop.payments.domain.PaymentNotFoundException;
 import pl.training.shop.payments.domain.PaymentSearch;
@@ -66,9 +66,8 @@ public class PaymentSearchRestController {
     }
 
    /*@ExceptionHandler(PaymentNotFoundException.class)
-    public ResponseEntity<ExceptionDto> onPaymentNotFound(PaymentNotFoundException paymentNotFoundException) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(new ExceptionDto("Payment not found"));
+    public ProblemDetail onPaymentNotFound(PaymentNotFoundException paymentNotFoundException) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, "Payment not found");
     }*/
 
 }
