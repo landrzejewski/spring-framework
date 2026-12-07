@@ -2,6 +2,7 @@ package pl.training.shop.commons.data.validation;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import static java.util.stream.Collectors.joining;
 
@@ -16,6 +17,14 @@ public class ValidationExceptionMapper {
                 .getFieldErrors()
                 .stream()
                 .map(fieldError -> fieldError.getField() + KEY_VALUE_SEPARATOR + fieldError.getDefaultMessage())
+                .collect(joining(DELIMITER));
+    }
+
+    public String getValidationErrors(HandlerMethodValidationException handlerMethodValidationException) {
+        return handlerMethodValidationException.getParameterValidationResults()
+                .stream()
+                .flatMap(result -> result.getResolvableErrors().stream()
+                        .map(error -> result.getMethodParameter().getParameterName() + KEY_VALUE_SEPARATOR + error.getDefaultMessage()))
                 .collect(joining(DELIMITER));
     }
 

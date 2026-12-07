@@ -12,6 +12,7 @@ spring:
     open-in-view: false
   messages:
     basename: messages,exceptions
+    fallback-to-system-locale: false # brak tłumaczenia dla języka klienta -> plik domyślny (bez sufiksu), a nie język serwera
   security:
       oauth2:
         resourceserver:
