@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -23,10 +24,10 @@ import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 // niepoprawny JSON (400), brak/błędny typ parametru (400), naruszenie ograniczeń (400), nieznana ścieżka (404),
 // nieobsługiwana metoda HTTP (405), nieakceptowalny/nieobsługiwany typ treści (406/415), nieobsługiwana wersja API (400),
 // ResponseStatusException/ErrorResponseException (status z wyjątku). Wyjątki aplikacji - metody @ExceptionHandler.
-// Klasa nie ma ograniczeń zakresu (np. annotations = RestController.class), dzięki czemu obsługuje także błędy
-// zgłaszane przed wyborem kontrolera (404, 405, wersja API). W aplikacji z widokami HTML zakres trzeba zawęzić,
-// inaczej przeglądarka zamiast stron błędów otrzymywałaby JSON.
-@ControllerAdvice
+// Zakres ograniczony do kontrolerów REST - aplikacja zawiera też widoki HTML, dla których przeglądarka powinna dostawać
+// strony błędów, a nie JSON. Konsekwencja: błędy zgłaszane przed wyborem kontrolera (nieznana ścieżka, nieobsługiwana
+// metoda HTTP lub wersja API) obsługuje domyślny mechanizm Spring Boot (/error).
+@ControllerAdvice(annotations = RestController.class)
 public class GlobalRestExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = Logger.getLogger(GlobalRestExceptionHandler.class.getName());
