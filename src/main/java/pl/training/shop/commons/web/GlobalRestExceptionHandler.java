@@ -3,12 +3,13 @@ package pl.training.shop.commons.web;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import pl.training.shop.commons.data.validation.ValidationExceptionMapper;
 
@@ -17,14 +18,15 @@ import java.util.logging.Logger;
 
 import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 
-// ResponseEntityExceptionHandler - obsługa standardowych wyjątków Spring MVC z właściwym statusem 4xx/5xx
-// i treścią w formacie ProblemDetail (RFC 9457), m.in.:
-// niepoprawny JSON (400), brak parametru/nagłówka (400), błędny typ parametru (400), naruszenie ograniczeń
-// parametrów metody (400), nieobsługiwana metoda HTTP (405), nieakceptowalny/nieobsługiwany typ treści (406/415),
-// ResponseStatusException/ErrorResponseException (status z wyjątku).
-// Bez tej klasy bazowej wszystkie te przypadki trafiałyby do onException i kończyły się błędem 500.
-// Treści ProblemDetail można lokalizować przez MessageSource (klucze problemDetail.<nazwa klasy wyjątku>).
-@ControllerAdvice(annotations = RestController.class)
+// Spójna obsługa błędów - wszystkie odpowiedzi w formacie ProblemDetail (RFC 9457, Content-Type: application/problem+json).
+// ResponseEntityExceptionHandler obsługuje standardowe wyjątki Spring MVC z właściwym statusem, m.in.:
+// niepoprawny JSON (400), brak/błędny typ parametru (400), naruszenie ograniczeń (400), nieznana ścieżka (404),
+// nieobsługiwana metoda HTTP (405), nieakceptowalny/nieobsługiwany typ treści (406/415), nieobsługiwana wersja API (400),
+// ResponseStatusException/ErrorResponseException (status z wyjątku). Wyjątki aplikacji - metody @ExceptionHandler.
+// Klasa nie ma ograniczeń zakresu (np. annotations = RestController.class), dzięki czemu obsługuje także błędy
+// zgłaszane przed wyborem kontrolera (404, 405, wersja API). W aplikacji z widokami HTML zakres trzeba zawęzić,
+// inaczej przeglądarka zamiast stron błędów otrzymywałaby JSON.
+@ControllerAdvice
 public class GlobalRestExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = Logger.getLogger(GlobalRestExceptionHandler.class.getName());
@@ -38,20 +40,28 @@ public class GlobalRestExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ExceptionDto> onException(Exception exception, Locale locale) {
+    public ProblemDetail onException(Exception exception, Locale locale) {
         log.info("Exception: " + exception.getClass().getName());
         return responseBuilder.build(exception, INTERNAL_SERVER_ERROR, locale);
     }
 
     // Wyjątki obsługiwane przez klasę bazową nie mogą mieć własnych metod @ExceptionHandler (niejednoznaczne mapowanie),
-    // zamiast tego nadpisujemy odpowiednią metodę - tu zachowujemy dotychczasowy format odpowiedzi (ExceptionDto)
-    @Override
+    // zamiast tego nadpisujemy odpowiednie metody - tu: zlokalizowany opis z listą błędów walidacji
+
+    @Override // walidacja treści żądania (@Valid/@Validated @RequestBody)
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException exception, HttpHeaders headers,
                                                                   HttpStatusCode status, WebRequest request) {
         var errors = validationExceptionMapper.getValidationErrors(exception);
-        var description = responseBuilder.getLocalizedMessage(exception, LocaleContextHolder.getLocale(), errors);
-        return ResponseEntity.badRequest()
-                .body(new ExceptionDto(description));
+        var problemDetail = responseBuilder.build(exception, status, LocaleContextHolder.getLocale(), errors);
+        return handleExceptionInternal(exception, problemDetail, headers, status, request);
+    }
+
+    @Override // walidacja parametrów metody kontrolera (np. @Min/@Max na @RequestParam)
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException exception, HttpHeaders headers,
+                                                                            HttpStatusCode status, WebRequest request) {
+        var errors = validationExceptionMapper.getValidationErrors(exception);
+        var problemDetail = responseBuilder.build(exception, status, LocaleContextHolder.getLocale(), errors);
+        return handleExceptionInternal(exception, problemDetail, headers, status, request);
     }
 
 }
