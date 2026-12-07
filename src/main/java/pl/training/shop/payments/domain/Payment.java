@@ -61,6 +61,10 @@ public final class Payment {
                 + ")";
     }
 
+    public Payment withStatus(PaymentStatus status) {
+        return new Payment(id, value, timestamp, status);
+    }
+
     public static PaymentBuilder builder() {
         return new PaymentBuilder();
     }
