@@ -39,10 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 save(authentication);
             } catch (AuthenticationException authenticationException) {
                 response.setStatus(SC_UNAUTHORIZED);
-            } catch (Exception exception) {
-                throw new ServletException(exception);
             }
-
         }
         filterChain.doFilter(request, response);
     }
