@@ -20,6 +20,9 @@ spring:
             issuer-uri: http://localhost:8100/realms/training
         client:
           registration:
+            github:
+              client-id: Ov23lipuQlISNvgAg2hu
+              client-secret: f714b9d100f7eec725eaa4816270b371987d956f
             keycloak:
               client-id: training-client
               scope:

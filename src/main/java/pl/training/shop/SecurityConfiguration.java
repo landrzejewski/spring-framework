@@ -44,11 +44,11 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(config -> config
                         .anyRequest().hasAnyRole("USER", "ADMIN")
                 )
-//                .logout(config -> config
-//                        .logoutSuccessUrl("/index.html")
-//                        .invalidateHttpSession(true)
-//                        .addLogoutHandler(new KeycloakLogoutHandler(RestClient.create()))
-//                )
+                .logout(config -> config
+                        .logoutSuccessUrl("/index.html")
+                        .invalidateHttpSession(true)
+                        .addLogoutHandler(new KeycloakLogoutHandler(RestClient.create()))
+                )
                 .build();
     }
 
@@ -61,7 +61,7 @@ public class SecurityConfiguration {
 
     // Client scopes -> Client scope details (roles) -> Mapper details -> Add to userinfo enabled (Keycloak Admin console)
     private void userInfoCustomizer(OAuth2LoginConfigurer<HttpSecurity>.UserInfoEndpointConfig userInfoEndpointConfig) {
-        userInfoEndpointConfig.userAuthoritiesMapper(new KeycloakGrantedAuthoritiesMapper());
+        userInfoEndpointConfig.userAuthoritiesMapper(new GitHubGrantedAuthoritiesMapper());
     }
 
 }
