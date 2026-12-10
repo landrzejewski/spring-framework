@@ -21,7 +21,8 @@ public class KeycloakAuthoritiesConverter implements Converter<Jwt, Collection<G
         Map<String, List<String>> realmAccess = jwt.getClaim(REALM_CLAIM);
         return realmAccess .get(ROLES_CLAIM)
                 .stream()
-                .map(role -> new SimpleGrantedAuthority(ROLE_PREFIX + role))
+                .filter(role -> role.startsWith(ROLE_PREFIX))
+                .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toSet());
     }
 

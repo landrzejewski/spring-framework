@@ -37,7 +37,7 @@ public class KeycloakGrantedAuthoritiesMapper implements GrantedAuthoritiesMappe
             }
         });
         return grantedAuthorities.stream()
-                .map(role -> ROLE_PREFIX + role)
+                .filter(role -> role.startsWith(ROLE_PREFIX))
                 .map(String::toUpperCase)
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toSet());

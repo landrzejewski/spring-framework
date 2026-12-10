@@ -40,15 +40,15 @@ public class SecurityConfiguration {
                 .cors(config -> config.configurationSource(request -> corsConfiguration))
                 .csrf(config -> config.ignoringRequestMatchers("/api/**"))
                 .oauth2ResourceServer(config -> config.jwt(withDefaults()))
-                .oauth2Login(config -> config.userInfoEndpoint(this::userInfoCustomizer))
+                 .oauth2Login(config -> config.userInfoEndpoint(this::userInfoCustomizer))
                 .authorizeHttpRequests(config -> config
-                        .anyRequest().hasRole("ADMIN")
+                        .anyRequest().hasAnyRole("USER", "ADMIN")
                 )
-                .logout(config -> config
-                        .logoutSuccessUrl("/index.html")
-                        .invalidateHttpSession(true)
-                        .addLogoutHandler(new KeycloakLogoutHandler(RestClient.create()))
-                )
+//                .logout(config -> config
+//                        .logoutSuccessUrl("/index.html")
+//                        .invalidateHttpSession(true)
+//                        .addLogoutHandler(new KeycloakLogoutHandler(RestClient.create()))
+//                )
                 .build();
     }
 
@@ -61,7 +61,7 @@ public class SecurityConfiguration {
 
     // Client scopes -> Client scope details (roles) -> Mapper details -> Add to userinfo enabled (Keycloak Admin console)
     private void userInfoCustomizer(OAuth2LoginConfigurer<HttpSecurity>.UserInfoEndpointConfig userInfoEndpointConfig) {
-        userInfoEndpointConfig.userAuthoritiesMapper(new GitHubGrantedAuthoritiesMapper());
+        userInfoEndpointConfig.userAuthoritiesMapper(new KeycloakGrantedAuthoritiesMapper());
     }
 
 }
