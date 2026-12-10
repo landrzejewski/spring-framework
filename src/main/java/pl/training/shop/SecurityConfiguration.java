@@ -3,20 +3,11 @@ package pl.training.shop;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
-import org.springframework.security.provisioning.JdbcUserDetailsManager;
-import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.ExceptionTranslationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -24,9 +15,8 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.web.cors.CorsConfiguration;
 import pl.training.shop.security.AuthenticationLoggingFilter;
 import pl.training.shop.security.CustomAuthorizationManager;
-import pl.training.shop.security.jwt.JwtAuthenticationFilter;
-
-import javax.sql.DataSource;
+import pl.training.shop.security.GenericAuthenticationFilter;
+import pl.training.shop.security.jwt.JwtAuthentication;
 
 import java.util.List;
 
@@ -108,9 +98,10 @@ public class SecurityConfiguration {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, CorsConfiguration corsConfiguration,
                                                    AuthenticationLoggingFilter loggingFilter,
-                                                   JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
+                                                   AuthenticationConfiguration authenticationConfiguration) {
+        var jwtFilter = new GenericAuthenticationFilter("bearer", JwtAuthentication::new, authenticationConfiguration);
         return http
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(loggingFilter, ExceptionTranslationFilter.class)
                 .cors(config -> config.configurationSource(request -> corsConfiguration))
                 .csrf(config -> config.ignoringRequestMatchers("/api/**"))
