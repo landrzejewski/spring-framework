@@ -33,6 +33,13 @@ public class InMemoryChatUserRepository {
         return result;
     }
 
+    public Collection<ChatUser> getConnectedUsers() {
+        lock.readLock().lock();
+        var connectedUsers = List.copyOf(users.values());
+        lock.readLock().unlock();
+        return connectedUsers;
+    }
+
     public Collection<ChatUser> getVisibleUsers() {
         lock.readLock().lock();
         var visibleUsers = users.values().stream()

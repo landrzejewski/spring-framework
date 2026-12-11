@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
         client.subscribe('/topic/main', onMessage);
         client.subscribe('/user/queue/messages', onMessage);
         client.subscribe('/topic/user-list', onUserListUpdated);
-        client.subscribe('/topic/time', onTimeUpdated);
+        client.subscribe('/user/queue/time', onTimeUpdated);
         changeStatus();
     };
 

@@ -1,4 +1,4 @@
 main-topic: /topic/main
 user-list-topic: /topic/user-list
-time-topic: /topic/time
+time-queue: /queue/time
 private-queue: /queue/messages
