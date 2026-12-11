@@ -16,14 +16,14 @@ import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 
-//@EnableCaching
+// @EnableCaching
 @Configuration
 public class CacheConfiguration {
 
-    @Bean
+    /*@Bean
     public CacheManager cacheManager() {
         return new TransactionAwareCacheManagerProxy(new ConcurrentMapCacheManager("reports"));
-    }
+    }*/
 
     /*@Bean
     public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
@@ -44,7 +44,7 @@ public class CacheConfiguration {
     }*/
 
 
-    /*@Bean
+    @Bean
     public CacheManager cacheManager(HazelcastInstance hazelcastInstanceClient) {
         return new HazelcastCacheManager(hazelcastInstanceClient);
     }
@@ -61,7 +61,7 @@ public class CacheConfiguration {
                 .setEnabled(true)
                 .setMulticastPort(20_000);
         return Hazelcast.newHazelcastInstance(config);
-    }*/
+    }
 
 
 }

@@ -1,5 +1,6 @@
 package pl.training.scheduling;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.scheduling.TaskScheduler;
@@ -7,16 +8,17 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.logging.Logger;
 
-//@Component
+// @Component
 public class Job implements ApplicationRunner {
 
     private static final Logger log = Logger.getLogger(Job.class.getName());
 
     private final TaskScheduler taskScheduler;
 
-    public Job(TaskScheduler taskScheduler) {
+    public Job(@Qualifier("customTaskScheduler") TaskScheduler taskScheduler) {
         this.taskScheduler = taskScheduler;
     }
 

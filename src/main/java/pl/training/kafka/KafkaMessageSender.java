@@ -3,10 +3,11 @@ package pl.training.kafka;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 @Component
-public class KafkaMessageSender implements ApplicationRunner {
+public class KafkaMessageSender {
 
     private final KafkaTemplate<String, MessageDto> kafkaTemplate;
 
@@ -14,8 +15,8 @@ public class KafkaMessageSender implements ApplicationRunner {
         this.kafkaTemplate = kafkaTemplate;
     }
 
-    @Override
-    public void run(ApplicationArguments args) throws Exception {
+    @Scheduled(initialDelay = 5000, fixedDelay = 5000)
+    public void run() {
         kafkaTemplate.send("messages", new MessageDto("Hello"));
     }
 

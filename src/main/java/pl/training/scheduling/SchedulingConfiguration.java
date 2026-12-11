@@ -11,7 +11,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 public class SchedulingConfiguration {
 
     @Bean
-    public TaskScheduler taskScheduler() {
+    public TaskScheduler customTaskScheduler() {
         var scheduler = new ThreadPoolTaskScheduler();
         scheduler.setPoolSize(5);
         return scheduler;

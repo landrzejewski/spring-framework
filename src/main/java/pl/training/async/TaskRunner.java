@@ -2,10 +2,11 @@ package pl.training.async;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.stereotype.Component;
 
 import java.util.logging.Logger;
 
-//@Component
+// @Component
 public class TaskRunner implements ApplicationRunner {
 
     private static final Logger log = Logger.getLogger(TaskRunner.class.getName());
