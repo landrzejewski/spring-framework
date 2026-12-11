@@ -13,40 +13,41 @@ public class InMemoryChatUserRepository {
     private final Map<String, ChatUser> users = new HashMap<>();
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
 
-    public void put(String socketId, ChatUser user) {
+    public void put(ChatUser user) {
         lock.writeLock().lock();
-        users.put(socketId, user);
+        users.put(user.id(), user);
         lock.writeLock().unlock();
     }
 
-    public Optional<ChatUser> get(String socketId) {
+    public Optional<ChatUser> get(String id) {
         lock.readLock().lock();
-        var result = Optional.ofNullable(users.get(socketId));
+        var result = Optional.ofNullable(users.get(id));
         lock.readLock().unlock();
         return result;
     }
 
-    public void remove(String socketId) {
+    public Optional<ChatUser> remove(String id) {
         lock.writeLock().lock();
-        users.remove(socketId);
+        var result = Optional.ofNullable(users.remove(id));
         lock.writeLock().unlock();
+        return result;
     }
 
     public Collection<ChatUser> getAll() {
         lock.readLock().lock();
-        var result = users.values();
+        var result = List.copyOf(users.values());
         lock.readLock().unlock();
         return result;
     }
 
-    public void updateStatus(String socketId, UserStatus status) {
+    public void updateStatus(String id, UserStatus status) {
         lock.writeLock().lock();
-        get(socketId).ifPresent(user -> put(socketId, user.withStatus(status)));
+        get(id).ifPresent(user -> put(user.withStatus(status)));
         lock.writeLock().unlock();
     }
 
-    public Stream<ChatUser> findByClientIds(Set<String> clientIds) {
-        return getAll().stream().filter(chatUser -> clientIds.contains(chatUser.clientId()));
+    public Stream<ChatUser> findByIds(Set<String> ids) {
+        return getAll().stream().filter(chatUser -> ids.contains(chatUser.id()));
     }
 
 }

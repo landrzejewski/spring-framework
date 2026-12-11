@@ -1,7 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    const clientId = crypto.randomUUID();
-    const privateClientId = crypto.randomUUID();
     const messages = document.getElementById('messages');
     const username = document.getElementById('username');
     const time = document.getElementById('time');
@@ -12,40 +10,54 @@ document.addEventListener('DOMContentLoaded', () => {
     const isVisibleBtn = document.getElementById('isVisibleBtn');
     const isBusyBtn = document.getElementById('isBusyBtn');
     const sendBtn = document.getElementById('sendBtn');
+    const chatControls = [recipients, message, sendBtn, isVisibleBtn, isBusyBtn];
 
-    const updateView = (isConnected) => {
-        username.disabled = isConnected;
-        recipients.disabled = !isConnected;
-        message.disabled = !isConnected;
-        if (isConnected) {
-            messages.replaceChildren();
-        }
-        connectBtn.disabled = isConnected;
-        disconnectBtn.disabled = !isConnected;
-        sendBtn.disabled = !isConnected;
-        isVisibleBtn.disabled = !isConnected;
-        isBusyBtn.disabled = !isConnected;
+    // isActive: the client is connecting, connected or reconnecting; isConnected: the STOMP session is up
+    const updateView = (isActive, isConnected = isActive) => {
+        username.disabled = isActive;
+        connectBtn.disabled = isActive;
+        disconnectBtn.disabled = !isActive;
+        chatControls.forEach(control => control.disabled = !isConnected);
     };
 
     let client = null;
+    // id assigned by the server on every (re)connect; other users address private messages to it
+    let userId = null;
 
     const connect = () => {
         if (!username.value) {
             return;
         }
-        const socket = new WebSocket('/chat');
-        client = Stomp.over(socket);
-        client.connect({username: username.value, clientId, privateClientId}, onConnect);
+        messages.replaceChildren();
+        client = new StompJs.Client({
+            webSocketFactory: () => new WebSocket('/chat'),
+            connectHeaders: {username: username.value},
+            onConnect,
+            onWebSocketClose,
+            onStompError,
+        });
+        client.activate();
+        updateView(true, false);
     };
 
-    const onConnect = () => {
+    const onConnect = (frame) => {
+        userId = frame.headers['user-name'];
         updateView(true);
-        client.subscribe('/main', onMessage);
-        client.subscribe('/private-' + privateClientId, onMessage);
-        client.subscribe('/user-list', onUserListUpdated);
-        client.subscribe('/time', onTimeUpdated);
+        client.subscribe('/topic/main', onMessage);
+        client.subscribe('/user/queue/messages', onMessage);
+        client.subscribe('/topic/user-list', onUserListUpdated);
+        client.subscribe('/topic/time', onTimeUpdated);
         changeStatus();
     };
+
+    const onWebSocketClose = () => {
+        if (client.active) {
+            // the connection dropped and the client will reconnect on its own
+            updateView(true, false);
+        }
+    };
+
+    const onStompError = (frame) => console.error('STOMP error:', frame.headers.message, frame.body);
 
     const onTimeUpdated = (socketMessage) => {
         const message = JSON.parse(socketMessage.body);
@@ -56,10 +68,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const onUserListUpdated = (socketMessage) => {
         const users = JSON.parse(socketMessage.body);
         const options = users
-            .filter(user => user.clientId !== clientId)
+            .filter(user => user.id !== userId)
             .map(user => new Option(
-                `${user.username} (${user.clientId}) ${user.status.isBusy ? '- busy' : ''}`,
-                user.clientId
+                `${user.username} (${user.id}) ${user.status.isBusy ? '- busy' : ''}`,
+                user.id
             ));
         recipients.replaceChildren(...options);
     };
@@ -67,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const changeStatus = () => {
         const isVisible = !isVisibleBtn.checked;
         const isBusy = isBusyBtn.checked;
-        client.send('/ws/user-status', {}, JSON.stringify({isVisible, isBusy}));
+        client.publish({destination: '/ws/user-status', body: JSON.stringify({isVisible, isBusy})});
     };
 
     const onMessage = (chatMessage) => {
@@ -80,18 +92,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const disconnect = () => {
         updateView(false);
-        client.disconnect();
+        client.deactivate();
     };
 
     const send = () => {
         const text = message.value;
         if (text) {
             const messageDto = {
-                sender: username.value,
                 recipients: Array.from(recipients.selectedOptions, option => option.value),
                 text,
             };
-            client.send('/ws/chat', {}, JSON.stringify(messageDto));
+            client.publish({destination: '/ws/chat', body: JSON.stringify(messageDto)});
             message.value = '';
         }
     };

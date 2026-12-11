@@ -25,10 +25,13 @@ public class WebSockerDisconnectListener {
     @Async
     @EventListener
     public void onDisconnect(SessionDisconnectEvent event) {
+        var principal = event.getUser();
+        if (principal == null) {
+            return;
+        }
         var socketId = getSocketId(event);
-        repository.get(socketId)
+        repository.remove(principal.getName())
                 .ifPresent(user -> {
-                    repository.remove(socketId);
                     sender.sendUserList();
                     log.info("Socket with id: %s is disconnected (username: %s)".formatted(socketId, user.username()));
                     sender.sendToAll("User %s is disconnected".formatted(user.username()));
