@@ -8,9 +8,9 @@
 <body>
 <div class="container mx-auto px-4">
     <form id="user-form">
-        <div>
-            <label for="username" class="mb-2 inline-block">Username:</label>
-            <input id="username" class="block w-full rounded-md border border-gray-300 px-3 py-1.5 focus:border-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-500/25 disabled:bg-gray-100">
+        <div class="mt-6">
+            Logged in as: <span id="username" class="font-semibold"></span>
+            <a href="/logout" class="ml-4 text-blue-600 hover:underline">Log out</a>
         </div>
         <button id="disconnectBtn" type="button" class="mt-6 rounded-md bg-red-600 px-3 py-1.5 text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60">Disconnect</button>
         <button id="connectBtn" type="button" class="mt-6 rounded-md bg-blue-600 px-3 py-1.5 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">Connect</button>

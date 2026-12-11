@@ -14,24 +14,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // isActive: the client is connecting, connected or reconnecting; isConnected: the STOMP session is up
     const updateView = (isActive, isConnected = isActive) => {
-        username.disabled = isActive;
         connectBtn.disabled = isActive;
         disconnectBtn.disabled = !isActive;
         chatControls.forEach(control => control.disabled = !isConnected);
     };
 
     let client = null;
-    // id assigned by the server on every (re)connect; other users address private messages to it
+    // login of the user signed in with the form (Spring Security); other users address private messages to it
     let userId = null;
 
     const connect = () => {
-        if (!username.value) {
-            return;
-        }
         messages.replaceChildren();
         client = new StompJs.Client({
+            // the handshake sends the session cookie, so the server knows who is connecting
             webSocketFactory: () => new WebSocket('/chat'),
-            connectHeaders: {username: username.value},
             onConnect,
             onWebSocketClose,
             onStompError,
@@ -42,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const onConnect = (frame) => {
         userId = frame.headers['user-name'];
+        username.textContent = userId;
         updateView(true);
         client.subscribe('/topic/main', onMessage);
         client.subscribe('/user/queue/messages', onMessage);
@@ -70,7 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const options = users
             .filter(user => user.principalName !== userId)
             .map(user => new Option(
-                `${user.username} (${user.principalName}) ${user.status.isBusy ? '- busy' : ''}`,
+                `${user.username}${user.status.isBusy ? ' - busy' : ''}`,
                 user.principalName
             ));
         recipients.replaceChildren(...options);

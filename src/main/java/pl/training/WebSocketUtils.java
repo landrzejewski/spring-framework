@@ -9,6 +9,16 @@ import java.util.Map;
 public class WebSocketUtils {
 
     private static final String SIMP_CONNECT_MESSAGE_HEADER = "simpConnectMessage";
+    private static final String SESSION_DESTINATION_SUFFIX = "-user";
+
+    /**
+     * The broker destination behind /user{destination} of one session: Spring translates the client's
+     * SUBSCRIBE /user/queue/messages into /queue/messages-user{session id}. Sending there reaches that session
+     * on whichever instance it is connected to, as every instance relays to the same broker.
+     */
+    public static String sessionDestination(String destination, String sessionId) {
+        return destination + SESSION_DESTINATION_SUFFIX + sessionId;
+    }
 
     public static String getSocketId(AbstractSubProtocolEvent event) {
         return stompHeaderAccessor(event).getSessionId();

@@ -5,13 +5,15 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import static pl.training.WebSocketUtils.sessionDestination;
+
 @Component
 public class SystemMessageSender {
 
     private static final String SYSTEM_SENDER = "System";
 
     private final SimpMessagingTemplate messagingTemplate;
-    private final InMemoryChatUserRepository repository;
+    private final RedisChatUserRepository repository;
 
     @Value("${main-topic}")
     private String mainTopic;
@@ -20,7 +22,7 @@ public class SystemMessageSender {
     @Value("${time-queue}")
     private String timeQueue;
 
-    public SystemMessageSender(SimpMessagingTemplate messagingTemplate, InMemoryChatUserRepository repository) {
+    public SystemMessageSender(SimpMessagingTemplate messagingTemplate, RedisChatUserRepository repository) {
         this.messagingTemplate = messagingTemplate;
         this.repository = repository;
     }
@@ -40,13 +42,13 @@ public class SystemMessageSender {
 
     @Scheduled(fixedRate = 1_000)
     public void sendTimestamp() {
-        var connectedUsers = repository.getConnectedUsers();
-        if (connectedUsers.isEmpty()) {
+        var localSessionIds = repository.getLocalSessionIds();
+        if (localSessionIds.isEmpty()) {
             return;
         }
         var serverTime = new ServerTime();
-        // delivered to /user/queue/time of each connected session only
-        connectedUsers.forEach(user -> messagingTemplate.convertAndSendToUser(user.principalName(), timeQueue, serverTime));
+        // every instance serves only the sessions connected to it, so each session gets the time once
+        localSessionIds.forEach(sessionId -> messagingTemplate.convertAndSend(sessionDestination(timeQueue, sessionId), serverTime));
     }
 
     public void setMainTopic(String mainTopic) {

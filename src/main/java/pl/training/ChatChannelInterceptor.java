@@ -8,29 +8,13 @@ import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
 
 import java.util.List;
-import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
-/**
- * 1. Nadaje tożsamość sesji (ramki CONNECT / STOMP)
- *
- * - Wymaga nagłówka username. Jeśli go brak albo jest pusty, rzuca MessageDeliveryException i połączenie zostaje odrzucone.
- * - Ustawia na sesji ChatPrincipal z losowym UUID jako nazwą. Ta nazwa nie pochodzi z username, tylko generuje ją serwer.
- *
- * Ma to znaczenie, bo convertAndSendToUser adresuje wiadomości po nazwie principala. Gdyby klient sam ją wybierał, mógłby podać cudzą nazwę i odbierać prywatne wiadomości innej osoby. Dzięki UUID każda sesja ma unikalny adres, którego nie da się przejąć. username zostaje tylko nazwą wyświetlaną: WebSockerConnectListener zapisuje oba pola w ChatUser, czyli principalName (UUID) i username.
- *
- * 2. Kontroluje, dokąd klient może wysyłać i co subskrybować
- *
- * - SEND: tylko na adresy zaczynające się od /ws/, czyli prefiks aplikacji obsługiwany przez @MessageMapping w kontrolerach. Klient nie może więc pisać prosto do brokera (/topic/..., /queue/...) z pominięciem logiki serwera, np. podszywając się pod wiadomości systemowe.
- * - SUBSCRIBE: tylko /topic/... (kanały publiczne) oraz /user/queue/... (własne kolejki użytkownika). Spring zamienia /user/queue/x na kolejkę konkretnej sesji. Zablokowana jest natomiast bezpośrednia subskrypcja /queue/..., przez którą dałoby się podsłuchiwać cudze kolejki.
- * - Oba sprawdzenia wymagają też, żeby sesja miała principala (accessor.getUser() != null). Bez udanego CONNECT nic więc nie przejdzie.
- *
- * Pozostałe komendy (DISCONNECT, UNSUBSCRIBE, heartbeaty itd.) przechodzą bez zmian.
- */
 public class ChatChannelInterceptor implements ChannelInterceptor {
 
-    private static final String USERNAME_HEADER = "username";
     private static final List<String> SEND_PREFIXES = List.of("/ws/");
-    private static final List<String> SUBSCRIBE_PREFIXES = List.of("/topic/", "/user/queue/");
+    private static final Pattern SUBSCRIBE_DESTINATION = Pattern.compile("/(topic|user/queue)/[\\w-]+");
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
@@ -39,27 +23,24 @@ public class ChatChannelInterceptor implements ChannelInterceptor {
             return message;
         }
         switch (accessor.getCommand()) {
-            case CONNECT, STOMP -> authenticate(accessor);
-            case SEND -> checkDestination(accessor, SEND_PREFIXES);
-            case SUBSCRIBE -> checkDestination(accessor, SUBSCRIBE_PREFIXES);
+            case CONNECT, STOMP -> checkAuthenticated(accessor);
+            case SEND -> checkDestination(accessor, destination -> SEND_PREFIXES.stream().anyMatch(destination::startsWith));
+            case SUBSCRIBE -> checkDestination(accessor, destination -> SUBSCRIBE_DESTINATION.matcher(destination).matches());
             default -> {
             }
         }
         return message;
     }
 
-    private void authenticate(StompHeaderAccessor accessor) {
-        var username = accessor.getFirstNativeHeader(USERNAME_HEADER);
-        if (username == null || username.isBlank()) {
-            throw new MessageDeliveryException("Header '%s' is required".formatted(USERNAME_HEADER));
+    private void checkAuthenticated(StompHeaderAccessor accessor) {
+        if (accessor.getUser() == null) {
+            throw new MessageDeliveryException("Authentication required");
         }
-        // the principal name is the address used by convertAndSendToUser, so it must be unique and not chosen by the client
-        accessor.setUser(new ChatPrincipal(UUID.randomUUID().toString()));
     }
 
-    private void checkDestination(StompHeaderAccessor accessor, List<String> allowedPrefixes) {
+    private void checkDestination(StompHeaderAccessor accessor, Predicate<String> isAllowed) {
         var destination = accessor.getDestination();
-        if (accessor.getUser() == null || destination == null || allowedPrefixes.stream().noneMatch(destination::startsWith)) {
+        if (accessor.getUser() == null || destination == null || !isAllowed.test(destination)) {
             throw new MessageDeliveryException("%s to %s is not allowed".formatted(accessor.getCommand(), destination));
         }
     }

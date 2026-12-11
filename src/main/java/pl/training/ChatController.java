@@ -10,12 +10,14 @@ import java.time.Instant;
 import java.util.HashSet;
 import java.util.logging.Logger;
 
+import static pl.training.WebSocketUtils.sessionDestination;
+
 @Controller
 public class ChatController {
 
     private static final Logger log = Logger.getLogger(ChatController.class.getName());
 
-    private final InMemoryChatUserRepository repository;
+    private final RedisChatUserRepository repository;
     private final SimpMessagingTemplate messagingTemplate;
     private final SystemMessageSender sender;
 
@@ -24,7 +26,7 @@ public class ChatController {
     @Value("${private-queue}")
     private String privateQueue;
 
-    public ChatController(InMemoryChatUserRepository repository, SimpMessagingTemplate messagingTemplate, SystemMessageSender sender) {
+    public ChatController(RedisChatUserRepository repository, SimpMessagingTemplate messagingTemplate, SystemMessageSender sender) {
         this.repository = repository;
         this.messagingTemplate = messagingTemplate;
         this.sender = sender;
@@ -47,8 +49,10 @@ public class ChatController {
                 principalNames.add(author.principalName());
                 repository.findByIds(message.getRecipients())
                         .forEach(user -> principalNames.add(user.principalName()));
-                // delivered to /user/queue/messages of each user's own session(s)
-                principalNames.forEach(userId -> messagingTemplate.convertAndSendToUser(userId, privateQueue, message));
+                // delivered to /user/queue/messages of every session of these users, on any instance
+                principalNames.stream()
+                        .flatMap(principalName -> repository.getSessionIds(principalName).stream())
+                        .forEach(sessionId -> messagingTemplate.convertAndSend(sessionDestination(privateQueue, sessionId), message));
             }
         });
     }
@@ -66,11 +70,5 @@ public class ChatController {
     public void setPrivateQueue(String privateQueue) {
         this.privateQueue = privateQueue;
     }
-
-    /*@MessageMapping("/chat")
-    @SendTo("/main")
-    public ChatMessage onMessage(ChatMessage message) {
-        return message.withTimestamp(Instant.now());
-    }*/
 
 }

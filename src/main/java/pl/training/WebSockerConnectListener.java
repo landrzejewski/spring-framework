@@ -8,7 +8,6 @@ import org.springframework.web.socket.messaging.SessionConnectEvent;
 import java.util.logging.Logger;
 
 import static pl.training.UserStatus.defaultStatus;
-import static pl.training.WebSocketUtils.getNativeHeader;
 import static pl.training.WebSocketUtils.getSocketId;
 
 @Component
@@ -16,12 +15,10 @@ public class WebSockerConnectListener {
 
     private static final Logger log = Logger.getLogger(WebSockerConnectListener.class.getName());
 
-    private static final String USERNAME_HEADER = "username";
-
     private final SystemMessageSender sender;
-    private final InMemoryChatUserRepository repository;
+    private final RedisChatUserRepository repository;
 
-    public WebSockerConnectListener(SystemMessageSender sender, InMemoryChatUserRepository repository) {
+    public WebSockerConnectListener(SystemMessageSender sender, RedisChatUserRepository repository) {
         this.sender = sender;
         this.repository = repository;
     }
@@ -29,16 +26,18 @@ public class WebSockerConnectListener {
     @Async
     @EventListener
     public void onConnect(SessionConnectEvent event) {
+        // the principal authenticated by Spring Security during the handshake; its name is the login
         var principal = event.getUser();
         if (principal == null) {
             return;
         }
         var socketId = getSocketId(event);
-        var username = getNativeHeader(event, USERNAME_HEADER);
-        var user = new ChatUser(principal.getName(), username, defaultStatus());
-        repository.put(user);
-        log.info("Socket with principalName: %s is connected (username: %s, user principalName: %s)".formatted(socketId, username, user.principalName()));
-        sender.sendToAll("User %s is connected".formatted(user.username()));
+        var user = new ChatUser(principal.getName(), principal.getName(), defaultStatus());
+        var isFirstSession = repository.addSession(user, socketId);
+        log.info("Socket with id: %s is connected (username: %s)".formatted(socketId, user.username()));
+        if (isFirstSession) {
+            sender.sendToAll("User %s is connected".formatted(user.username()));
+        }
     }
 
 }

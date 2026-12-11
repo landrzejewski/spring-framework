@@ -1,4 +1,22 @@
+server:
+  port: 8081
+
 main-topic: /topic/main
 user-list-topic: /topic/user-list
 time-queue: /queue/time
 private-queue: /queue/messages
+
+# STOMP broker (Artemis) shared by all instances; in Docker set BROKER_RELAY_HOST=artemis
+broker:
+  relay:
+    host: localhost
+    port: 61613
+    login: artemis
+    passcode: artemis
+
+# Redis keeps the chat users and the HTTP sessions; in Docker set SPRING_DATA_REDIS_HOST=redis
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379
