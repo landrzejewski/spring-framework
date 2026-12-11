@@ -43,12 +43,12 @@ public class ChatController {
             if (message.isBroadcast()) {
                 messagingTemplate.convertAndSend(mainTopic, message);
             } else {
-                var userIds = new HashSet<String>();
-                userIds.add(author.principalName());
+                var principalNames = new HashSet<String>();
+                principalNames.add(author.principalName());
                 repository.findByIds(message.getRecipients())
-                        .forEach(user -> userIds.add(user.principalName()));
+                        .forEach(user -> principalNames.add(user.principalName()));
                 // delivered to /user/queue/messages of each user's own session(s)
-                userIds.forEach(userId -> messagingTemplate.convertAndSendToUser(userId, privateQueue, message));
+                principalNames.forEach(userId -> messagingTemplate.convertAndSendToUser(userId, privateQueue, message));
             }
         });
     }

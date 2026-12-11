@@ -68,10 +68,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const onUserListUpdated = (socketMessage) => {
         const users = JSON.parse(socketMessage.body);
         const options = users
-            .filter(user => user.id !== userId)
+            .filter(user => user.principalName !== userId)
             .map(user => new Option(
-                `${user.username} (${user.id}) ${user.status.isBusy ? '- busy' : ''}`,
-                user.id
+                `${user.username} (${user.principalName}) ${user.status.isBusy ? '- busy' : ''}`,
+                user.principalName
             ));
         recipients.replaceChildren(...options);
     };
