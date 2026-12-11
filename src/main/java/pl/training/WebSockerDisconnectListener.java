@@ -26,6 +26,7 @@ public class WebSockerDisconnectListener {
     @EventListener
     public void onDisconnect(SessionDisconnectEvent event) {
         var socketId = getSocketId(event);
+        sender.sendUserList();
         repository.get(socketId)
                 .ifPresent(user -> {
                     repository.remove(socketId);
