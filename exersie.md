@@ -1,0 +1,4 @@
+- Historia wiadomości. Nowy użytkownik dostaje ostatnie N wiadomości
+- „X pisze…”. Lekki event z throttlingiem po stronie klienta, bez zapisu na serwerze.
+- Potwierdzenia odczytu. Każda wiadomość dostaje UUID. Klient odsyła potwierdzenie na /ws/read, a nadawca dostaje status na swoją kolejkę.
+- Anti-spam. Limit, np. 5 SEND na sekundę na sesję, w ChannelInterceptor. Do tego filtr wulgaryzmów.
