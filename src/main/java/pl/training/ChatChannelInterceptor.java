@@ -11,9 +11,20 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Assigns a server-generated identity to every STOMP session and restricts which destinations
- * clients may use: SEND only to application destinations (handled by controllers), SUBSCRIBE only
- * to public topics and to the client's own user destinations.
+ * 1. Nadaje tożsamość sesji (ramki CONNECT / STOMP)
+ *
+ * - Wymaga nagłówka username. Jeśli go brak albo jest pusty, rzuca MessageDeliveryException i połączenie zostaje odrzucone.
+ * - Ustawia na sesji ChatPrincipal z losowym UUID jako nazwą. Ta nazwa nie pochodzi z username, tylko generuje ją serwer.
+ *
+ * Ma to znaczenie, bo convertAndSendToUser adresuje wiadomości po nazwie principala. Gdyby klient sam ją wybierał, mógłby podać cudzą nazwę i odbierać prywatne wiadomości innej osoby. Dzięki UUID każda sesja ma unikalny adres, którego nie da się przejąć. username zostaje tylko nazwą wyświetlaną: WebSockerConnectListener zapisuje oba pola w ChatUser, czyli principalName (UUID) i username.
+ *
+ * 2. Kontroluje, dokąd klient może wysyłać i co subskrybować
+ *
+ * - SEND: tylko na adresy zaczynające się od /ws/, czyli prefiks aplikacji obsługiwany przez @MessageMapping w kontrolerach. Klient nie może więc pisać prosto do brokera (/topic/..., /queue/...) z pominięciem logiki serwera, np. podszywając się pod wiadomości systemowe.
+ * - SUBSCRIBE: tylko /topic/... (kanały publiczne) oraz /user/queue/... (własne kolejki użytkownika). Spring zamienia /user/queue/x na kolejkę konkretnej sesji. Zablokowana jest natomiast bezpośrednia subskrypcja /queue/..., przez którą dałoby się podsłuchiwać cudze kolejki.
+ * - Oba sprawdzenia wymagają też, żeby sesja miała principala (accessor.getUser() != null). Bez udanego CONNECT nic więc nie przejdzie.
+ *
+ * Pozostałe komendy (DISCONNECT, UNSUBSCRIBE, heartbeaty itd.) przechodzą bez zmian.
  */
 public class ChatChannelInterceptor implements ChannelInterceptor {
 

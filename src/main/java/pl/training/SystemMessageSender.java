@@ -34,9 +34,7 @@ public class SystemMessageSender {
     }
 
     public void sendUserList() {
-        var chatUsers = repository.getAll().stream()
-                .filter(user -> user.status().isVisible())
-                .toList();
+        var chatUsers = repository.getVisibleUsers();
         messagingTemplate.convertAndSend(userListTopic, chatUsers);
     }
 

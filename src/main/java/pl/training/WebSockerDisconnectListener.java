@@ -33,7 +33,7 @@ public class WebSockerDisconnectListener {
         repository.remove(principal.getName())
                 .ifPresent(user -> {
                     sender.sendUserList();
-                    log.info("Socket with id: %s is disconnected (username: %s)".formatted(socketId, user.username()));
+                    log.info("Socket with principalName: %s is disconnected (username: %s)".formatted(socketId, user.username()));
                     sender.sendToAll("User %s is disconnected".formatted(user.username()));
                 });
     }

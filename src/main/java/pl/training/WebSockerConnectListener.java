@@ -7,6 +7,7 @@ import org.springframework.web.socket.messaging.SessionConnectEvent;
 
 import java.util.logging.Logger;
 
+import static pl.training.UserStatus.defaultStatus;
 import static pl.training.WebSocketUtils.getNativeHeader;
 import static pl.training.WebSocketUtils.getSocketId;
 
@@ -34,9 +35,9 @@ public class WebSockerConnectListener {
         }
         var socketId = getSocketId(event);
         var username = getNativeHeader(event, USERNAME_HEADER);
-        var user = new ChatUser(principal.getName(), username, new UserStatus(true, false));
+        var user = new ChatUser(principal.getName(), username, defaultStatus());
         repository.put(user);
-        log.info("Socket with id: %s is connected (username: %s, user id: %s)".formatted(socketId, username, user.id()));
+        log.info("Socket with principalName: %s is connected (username: %s, user principalName: %s)".formatted(socketId, username, user.principalName()));
         sender.sendToAll("User %s is connected".formatted(user.username()));
     }
 

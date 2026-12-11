@@ -15,7 +15,7 @@ public class InMemoryChatUserRepository {
 
     public void put(ChatUser user) {
         lock.writeLock().lock();
-        users.put(user.id(), user);
+        users.put(user.principalName(), user);
         lock.writeLock().unlock();
     }
 
@@ -33,11 +33,13 @@ public class InMemoryChatUserRepository {
         return result;
     }
 
-    public Collection<ChatUser> getAll() {
+    public Collection<ChatUser> getVisibleUsers() {
         lock.readLock().lock();
-        var result = List.copyOf(users.values());
+        var visibleUsers = users.values().stream()
+                .filter(user -> user.status().isVisible())
+                .toList();
         lock.readLock().unlock();
-        return result;
+        return visibleUsers;
     }
 
     public void updateStatus(String id, UserStatus status) {
@@ -47,7 +49,7 @@ public class InMemoryChatUserRepository {
     }
 
     public Stream<ChatUser> findByIds(Set<String> ids) {
-        return getAll().stream().filter(chatUser -> ids.contains(chatUser.id()));
+        return getVisibleUsers().stream().filter(chatUser -> ids.contains(chatUser.principalName()));
     }
 
 }

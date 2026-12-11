@@ -44,9 +44,9 @@ public class ChatController {
                 messagingTemplate.convertAndSend(mainTopic, message);
             } else {
                 var userIds = new HashSet<String>();
-                userIds.add(author.id());
+                userIds.add(author.principalName());
                 repository.findByIds(message.getRecipients())
-                        .forEach(user -> userIds.add(user.id()));
+                        .forEach(user -> userIds.add(user.principalName()));
                 // delivered to /user/queue/messages of each user's own session(s)
                 userIds.forEach(userId -> messagingTemplate.convertAndSendToUser(userId, privateQueue, message));
             }
