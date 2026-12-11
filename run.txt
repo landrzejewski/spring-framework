@@ -2,3 +2,20 @@
 - Konta: jan, anna, piotr, każde z hasłem password.
 - Konsola Artemisa: http://localhost:8161 (login artemis / artemis).
 - Jeśli chcesz uruchamiać aplikację z IDE, wystarczy docker compose up artemis redis
+
+
+
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: my-app
+            client-secret: ${KC_SECRET}
+            scope: openid,profile,email
+            authorization-grant-type: authorization_code
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8080/realms/my-realm
+            user-name-attribute: preferred_username
